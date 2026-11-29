@@ -1,4 +1,4 @@
-import { clientEnv } from "./client-env";
+import { clientEnv, isRealSupabaseUrl } from "./client-env";
 import { type ServerEnv, serverSchema } from "./schema";
 
 function parseServerEnv(): ServerEnv {
@@ -11,6 +11,7 @@ function parseServerEnv(): ServerEnv {
 		},
 		omr: {
 			serviceUrl: process.env.OMR_SERVICE_URL || undefined,
+			internalSecret: process.env.OMR_INTERNAL_SECRET || undefined,
 		},
 		r2: {
 			accountId: process.env.R2_ACCOUNT_ID || undefined,
@@ -18,7 +19,12 @@ function parseServerEnv(): ServerEnv {
 			secretAccessKey: process.env.R2_SECRET_ACCESS_KEY || undefined,
 			bucketName: process.env.R2_BUCKET_NAME || undefined,
 			endpoint: process.env.R2_ENDPOINT || undefined,
-			publicHostname: process.env.R2_PUBLIC_HOSTNAME || undefined,
+			// Falls back to the browser-visible host so both halves of the app
+			// (server-side URL building and card rendering) always agree.
+			publicHostname:
+				process.env.R2_PUBLIC_HOSTNAME ||
+				process.env.NEXT_PUBLIC_R2_PUBLIC_HOSTNAME ||
+				undefined,
 		},
 		telegram: {
 			botToken: process.env.TELEGRAM_BOT_TOKEN || undefined,
@@ -48,3 +54,16 @@ function parseServerEnv(): ServerEnv {
 }
 
 export const serverEnv = parseServerEnv();
+
+/**
+ * True when the server can actually talk to a Supabase project.
+ *
+ * Unlike the browser-side `isSupabaseConfigured`, this also rejects the
+ * inert placeholder hosts (`demo.invalid` / `example.invalid`). Server code
+ * that queries Supabase must check this first: a request to a placeholder host
+ * blocks on a DNS lookup that never resolves, turning a missing-credentials
+ * mistake into a multi-minute request hang.
+ */
+export const isSupabaseServerConfigured = isRealSupabaseUrl(
+	serverEnv.supabase.url
+);

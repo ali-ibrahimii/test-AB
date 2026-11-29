@@ -19,8 +19,9 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { buildEntityMetadata } from "@/features/seo";
 import { Link } from "@/i18n/navigation";
-import { serverEnv } from "@/lib/env/server-env";
+import { isSupabaseServerConfigured, serverEnv } from "@/lib/env/server-env";
 import { routes } from "@/lib/routes";
+import { safeJsonLd } from "@/lib/seo/json-ld";
 import { createClient } from "@/lib/supabase/server";
 import { decodeSlugParam } from "@/lib/utils";
 import { BaseParams } from "@/types/common.types";
@@ -31,6 +32,9 @@ export const revalidate = 86400;
 
 async function fetchPublicDeck(rawSlug: string) {
 	const slug = decodeSlugParam(rawSlug);
+	// Without a reachable Supabase project there is no deck to load.
+	if (!isSupabaseServerConfigured) return null;
+
 	const client = await createClient();
 	const { data, error } = await client
 		.rpc("get_deck_details", { p_deck_slug: slug })
@@ -73,6 +77,10 @@ export default async function DeckDetailPage({
 	if (!deck) {
 		notFound();
 	}
+
+	// Without a reachable Supabase project there is no related content to
+	// load, and the query would otherwise block until the request timeout.
+	if (!isSupabaseServerConfigured) notFound();
 
 	const supabase = await createClient();
 	const { data: claims } = await supabase.auth.getClaims();
@@ -169,15 +177,15 @@ export default async function DeckDetailPage({
 			{/* JSON-LD scripts for SEO */}
 			<script
 				type="application/ld+json"
-				dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+				dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }}
 			/>
 			<script
 				type="application/ld+json"
-				dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+				dangerouslySetInnerHTML={{ __html: safeJsonLd(breadcrumbJsonLd) }}
 			/>
 			<script
 				type="application/ld+json"
-				dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+				dangerouslySetInnerHTML={{ __html: safeJsonLd(faqJsonLd) }}
 			/>
 
 			{/* Visual Breadcrumbs */}

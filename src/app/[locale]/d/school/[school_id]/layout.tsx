@@ -2,7 +2,6 @@ import {
 	BarChart3,
 	Bell,
 	BookOpenCheck,
-	Building2,
 	FileText,
 	LayoutDashboard,
 	Settings,
@@ -12,7 +11,6 @@ import {
 	Wallet,
 	Zap,
 } from "lucide-react";
-import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getTranslations } from "next-intl/server";
 import * as React from "react";
@@ -21,17 +19,10 @@ import {
 	NotificationBell,
 } from "@/components/blocks/notifications";
 import { SchoolHeaderClient } from "@/components/blocks/school/school-header-client";
-import { AppSidebar } from "@/components/blocks/sidebar/app-sidebar";
+import { DashboardSidebar } from "@/components/blocks/sidebar/dashboard-sidebar";
+import { DashboardTopbar } from "@/components/blocks/sidebar/dashboard-topbar";
 import type { MenuGroup } from "@/components/blocks/sidebar/types";
-import { Separator } from "@/components/ui/separator";
-import {
-	SidebarInset,
-	SidebarMenu,
-	SidebarMenuButton,
-	SidebarMenuItem,
-	SidebarProvider,
-	SidebarTrigger,
-} from "@/components/ui/sidebar";
+import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
 import { LocaleSwitcher } from "@/components/widgets/locale-switcher";
 import { getCurrentUser } from "@/lib/auth/session";
 import { routes } from "@/lib/routes";
@@ -58,7 +49,9 @@ export default async function SchoolLayout({ children, params }: Props) {
 	// (`status === "active"`), keep its members out of the dashboard and show
 	// the pending-review page instead.
 	if (school?.status !== "active") {
-		redirect(routes.verificationPending.page({ type: "school" }, { locale }));
+		redirect(
+			routes.verificationPending.page({ type: "school", school_id }, { locale })
+		);
 	}
 
 	const unreadCount = user ? await getUnreadNotificationCount(user.id) : 0;
@@ -137,16 +130,20 @@ export default async function SchoolLayout({ children, params }: Props) {
 
 	return (
 		<SidebarProvider>
-			<AppSidebar menus={menus} header={header} user={user ?? undefined} />
+			<DashboardSidebar
+				menus={menus}
+				header={header}
+				user={user ?? undefined}
+			/>
 			<SidebarInset>
-				<header className="sticky top-0 z-10 flex h-14 shrink-0 items-center gap-2 border-b bg-background/95 px-4 backdrop-blur supports-backdrop-filter:bg-background/60">
-					<SidebarTrigger className="-ms-1" />
-					<Separator orientation="vertical" className="h-4" />
-					<div className="ms-auto flex items-center gap-1.5">
-						<LocaleSwitcher responsive={false} />
-						<NotificationBell notificationsHref={`${base}/notifications`} />
-					</div>
-				</header>
+				<DashboardTopbar
+					actions={
+						<>
+							<LocaleSwitcher />
+							<NotificationBell notificationsHref={`${base}/notifications`} />
+						</>
+					}
+				/>
 				<div className="flex flex-1 flex-col bg-muted/20">{children}</div>
 			</SidebarInset>
 		</SidebarProvider>

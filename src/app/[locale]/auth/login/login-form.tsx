@@ -25,9 +25,9 @@ import {
 import { useAppForm } from "@/hooks/use-form";
 import { Link } from "@/i18n/navigation";
 import { getDashboardPath } from "@/lib/auth/auth.util";
-import { getCurrentUser } from "@/lib/auth/session";
 import { clientEnv } from "@/lib/env/client-env";
 import { routes } from "@/lib/routes";
+import { safeNextPath } from "@/lib/security/redirect";
 import { createClient } from "@/lib/supabase/client";
 import { cn } from "@/lib/utils";
 import { loginAction } from "./action";
@@ -42,19 +42,23 @@ export function LoginForm({
 	const [serverError, setServerError] = useState<string | null>(null);
 	const [googleLoading, setGoogleLoading] = useState(false);
 	const searchParams = useSearchParams();
-	const nextPath = searchParams.get("next");
+	// `?next=` is user-controlled: never hand it to window.location raw.
+	const nextPath = safeNextPath(searchParams.get("next"), "");
 
 	useEffect(() => {
 		const parseError = () => {
 			const code = searchParams.get("errorCode");
 			const msg = searchParams.get("errorMsg");
-			console.log("code", code, msg);
 			if (code) {
-				toast.error(t(`common.${code}`));
-			} else if (msg) toast.error(msg);
+				const key = `common.${code}` as const;
+				toast.error(t.has(key) ? t(key) : msg || code);
+			} else if (msg) {
+				toast.error(msg);
+			}
 		};
-		setTimeout(parseError, 500);
-	}, [searchParams]);
+		const timer = setTimeout(parseError, 500);
+		return () => clearTimeout(timer);
+	}, [searchParams, t]);
 
 	const form = useAppForm({
 		defaultValues: { email: "", password: "" },
@@ -68,7 +72,9 @@ export function LoginForm({
 					);
 					return;
 				}
-				setServerError(result.error);
+				// Actions may return either a translation key (e.g. the
+				// rate-limit guard) or a raw provider message.
+				setServerError(t.has(result.error) ? t(result.error) : result.error);
 			} else {
 				// If profile is null (e.g. brand-new user where trigger hasn't fired yet),
 				// fall back to the default dashboard so we don't loop back to login.

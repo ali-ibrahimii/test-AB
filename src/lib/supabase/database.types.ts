@@ -740,6 +740,7 @@ export type Database = {
 			};
 			books: {
 				Row: {
+					cover_image_url: string | null;
 					created_at: string;
 					file_path: string;
 					full_name: string;
@@ -750,6 +751,7 @@ export type Database = {
 					updated_at: string;
 				};
 				Insert: {
+					cover_image_url?: string | null;
 					created_at?: string;
 					file_path: string;
 					full_name: string;
@@ -760,6 +762,7 @@ export type Database = {
 					updated_at?: string;
 				};
 				Update: {
+					cover_image_url?: string | null;
 					created_at?: string;
 					file_path?: string;
 					full_name?: string;
@@ -835,6 +838,8 @@ export type Database = {
 					created_at: string;
 					id: string;
 					issued_at: string | null;
+					revoked_at: string | null;
+					revoked_by: string | null;
 					updated_at: string;
 					user_full_name: string;
 					user_id: string;
@@ -847,6 +852,8 @@ export type Database = {
 					created_at?: string;
 					id?: string;
 					issued_at?: string | null;
+					revoked_at?: string | null;
+					revoked_by?: string | null;
 					updated_at?: string;
 					user_full_name: string;
 					user_id: string;
@@ -859,6 +866,8 @@ export type Database = {
 					created_at?: string;
 					id?: string;
 					issued_at?: string | null;
+					revoked_at?: string | null;
+					revoked_by?: string | null;
 					updated_at?: string;
 					user_full_name?: string;
 					user_id?: string;
@@ -1512,6 +1521,7 @@ export type Database = {
 					agency_id: string | null;
 					average_rating: number | null;
 					book_id: string | null;
+					certificate_enabled: boolean;
 					cover_image_url: string | null;
 					created_at: string;
 					currency: string | null;
@@ -1550,6 +1560,7 @@ export type Database = {
 					agency_id?: string | null;
 					average_rating?: number | null;
 					book_id?: string | null;
+					certificate_enabled?: boolean;
 					cover_image_url?: string | null;
 					created_at?: string;
 					currency?: string | null;
@@ -1588,6 +1599,7 @@ export type Database = {
 					agency_id?: string | null;
 					average_rating?: number | null;
 					book_id?: string | null;
+					certificate_enabled?: boolean;
 					cover_image_url?: string | null;
 					created_at?: string;
 					currency?: string | null;
@@ -1889,6 +1901,7 @@ export type Database = {
 			};
 			decks: {
 				Row: {
+					cover_image_url: string | null;
 					agency_id: string | null;
 					algorithm: Database["public"]["Enums"]["flashcard_algorithm"];
 					average_rating: number | null;
@@ -1920,6 +1933,7 @@ export type Database = {
 					visibility: Database["public"]["Enums"]["visibility"];
 				};
 				Insert: {
+					cover_image_url?: string | null;
 					agency_id?: string | null;
 					algorithm?: Database["public"]["Enums"]["flashcard_algorithm"];
 					average_rating?: number | null;
@@ -1951,6 +1965,7 @@ export type Database = {
 					visibility?: Database["public"]["Enums"]["visibility"];
 				};
 				Update: {
+					cover_image_url?: string | null;
 					agency_id?: string | null;
 					algorithm?: Database["public"]["Enums"]["flashcard_algorithm"];
 					average_rating?: number | null;
@@ -3457,6 +3472,48 @@ export type Database = {
 					},
 				];
 			};
+			image_assets: {
+				Row: {
+					created_at: string;
+					id: string;
+					mime_type: string;
+					original_filename: string;
+					owner_id: string;
+					scope: string;
+					size_bytes: number | null;
+					status: Database["public"]["Enums"]["course_asset_status"];
+					storage_key: string;
+					updated_at: string;
+					uploaded_by: string;
+				};
+				Insert: {
+					created_at?: string;
+					id?: string;
+					mime_type: string;
+					original_filename: string;
+					owner_id: string;
+					scope: string;
+					size_bytes?: number | null;
+					status?: Database["public"]["Enums"]["course_asset_status"];
+					storage_key: string;
+					updated_at?: string;
+					uploaded_by: string;
+				};
+				Update: {
+					created_at?: string;
+					id?: string;
+					mime_type?: string;
+					original_filename?: string;
+					owner_id?: string;
+					scope?: string;
+					size_bytes?: number | null;
+					status?: Database["public"]["Enums"]["course_asset_status"];
+					storage_key?: string;
+					updated_at?: string;
+					uploaded_by?: string;
+				};
+				Relationships: [];
+			};
 			leitners: {
 				Row: {
 					book_id: string | null;
@@ -3561,6 +3618,7 @@ export type Database = {
 					lesson_id: string | null;
 					order_index: number;
 					playlist: string | null;
+					quiz_id: string | null;
 					slug: string | null;
 					solution_code: string | null;
 					text_content: string | null;
@@ -3588,6 +3646,7 @@ export type Database = {
 					lesson_id?: string | null;
 					order_index?: number;
 					playlist?: string | null;
+					quiz_id?: string | null;
 					slug?: string | null;
 					solution_code?: string | null;
 					text_content?: string | null;
@@ -3615,6 +3674,7 @@ export type Database = {
 					lesson_id?: string | null;
 					order_index?: number;
 					playlist?: string | null;
+					quiz_id?: string | null;
 					slug?: string | null;
 					solution_code?: string | null;
 					text_content?: string | null;
@@ -3644,6 +3704,20 @@ export type Database = {
 						columns: ["lesson_id"];
 						isOneToOne: false;
 						referencedRelation: "lessons";
+						referencedColumns: ["id"];
+					},
+					{
+						foreignKeyName: "lesson_content_blocks_quiz_id_fkey";
+						columns: ["quiz_id"];
+						isOneToOne: false;
+						referencedRelation: "admin_quizzes_view";
+						referencedColumns: ["id"];
+					},
+					{
+						foreignKeyName: "lesson_content_blocks_quiz_id_fkey";
+						columns: ["quiz_id"];
+						isOneToOne: false;
+						referencedRelation: "quizzes";
 						referencedColumns: ["id"];
 					},
 				];
@@ -3805,6 +3879,7 @@ export type Database = {
 			};
 			libraries: {
 				Row: {
+					cover_image_url: string | null;
 					book_id: string | null;
 					category_id: string | null;
 					created_at: string;
@@ -3823,6 +3898,7 @@ export type Database = {
 					uri: string;
 				};
 				Insert: {
+					cover_image_url?: string | null;
 					book_id?: string | null;
 					category_id?: string | null;
 					created_at?: string;
@@ -3841,6 +3917,7 @@ export type Database = {
 					uri: string;
 				};
 				Update: {
+					cover_image_url?: string | null;
 					book_id?: string | null;
 					category_id?: string | null;
 					created_at?: string;
@@ -4992,8 +5069,10 @@ export type Database = {
 			};
 			quizzes: {
 				Row: {
+					cover_image_url: string | null;
 					agency_id: string | null;
 					book_id: string | null;
+					course_id: string | null;
 					created_at: string;
 					description: string | null;
 					entrance_code: string;
@@ -5026,8 +5105,10 @@ export type Database = {
 					visibility: Database["public"]["Enums"]["visibility"];
 				};
 				Insert: {
+					cover_image_url?: string | null;
 					agency_id?: string | null;
 					book_id?: string | null;
+					course_id?: string | null;
 					created_at?: string;
 					description?: string | null;
 					entrance_code?: string;
@@ -5060,8 +5141,10 @@ export type Database = {
 					visibility?: Database["public"]["Enums"]["visibility"];
 				};
 				Update: {
+					cover_image_url?: string | null;
 					agency_id?: string | null;
 					book_id?: string | null;
+					course_id?: string | null;
 					created_at?: string;
 					description?: string | null;
 					entrance_code?: string;
@@ -5113,6 +5196,20 @@ export type Database = {
 						columns: ["book_id"];
 						isOneToOne: false;
 						referencedRelation: "books";
+						referencedColumns: ["id"];
+					},
+					{
+						foreignKeyName: "quizzes_course_id_fkey";
+						columns: ["course_id"];
+						isOneToOne: false;
+						referencedRelation: "admin_courses_view";
+						referencedColumns: ["id"];
+					},
+					{
+						foreignKeyName: "quizzes_course_id_fkey";
+						columns: ["course_id"];
+						isOneToOne: false;
+						referencedRelation: "courses";
 						referencedColumns: ["id"];
 					},
 					{
@@ -5262,6 +5359,98 @@ export type Database = {
 						columns: ["user_id"];
 						isOneToOne: false;
 						referencedRelation: "profiles";
+						referencedColumns: ["id"];
+					},
+				];
+			};
+			roadmap_items: {
+				Row: {
+					course_id: string;
+					created_at: string;
+					id: string;
+					note: string | null;
+					order_index: number;
+					roadmap_id: string;
+				};
+				Insert: {
+					course_id: string;
+					created_at?: string;
+					id?: string;
+					note?: string | null;
+					order_index?: number;
+					roadmap_id: string;
+				};
+				Update: {
+					course_id?: string;
+					created_at?: string;
+					id?: string;
+					note?: string | null;
+					order_index?: number;
+					roadmap_id?: string;
+				};
+				Relationships: [
+					{
+						foreignKeyName: "roadmap_items_course_id_fkey";
+						columns: ["course_id"];
+						isOneToOne: false;
+						referencedRelation: "courses";
+						referencedColumns: ["id"];
+					},
+					{
+						foreignKeyName: "roadmap_items_roadmap_id_fkey";
+						columns: ["roadmap_id"];
+						isOneToOne: false;
+						referencedRelation: "roadmaps";
+						referencedColumns: ["id"];
+					},
+				];
+			};
+			roadmaps: {
+				Row: {
+					accent: string;
+					cover_image_url: string | null;
+					created_at: string;
+					created_by: string;
+					description: string | null;
+					id: string;
+					is_published: boolean;
+					school_id: string | null;
+					slug: string;
+					title: string;
+					updated_at: string;
+				};
+				Insert: {
+					accent?: string;
+					cover_image_url?: string | null;
+					created_at?: string;
+					created_by: string;
+					description?: string | null;
+					id?: string;
+					is_published?: boolean;
+					school_id?: string | null;
+					slug: string;
+					title: string;
+					updated_at?: string;
+				};
+				Update: {
+					accent?: string;
+					cover_image_url?: string | null;
+					created_at?: string;
+					created_by?: string;
+					description?: string | null;
+					id?: string;
+					is_published?: boolean;
+					school_id?: string | null;
+					slug?: string;
+					title?: string;
+					updated_at?: string;
+				};
+				Relationships: [
+					{
+						foreignKeyName: "roadmaps_school_id_fkey";
+						columns: ["school_id"];
+						isOneToOne: false;
+						referencedRelation: "schools";
 						referencedColumns: ["id"];
 					},
 				];
@@ -5439,11 +5628,13 @@ export type Database = {
 			schools: {
 				Row: {
 					address: string | null;
+					cover_image_url: string | null;
 					admin_email: string | null;
 					created_at: string;
 					id: string;
 					name: string | null;
 					province_id: string | null;
+					logo_url: string | null;
 					status: Database["public"]["Enums"]["account_status"];
 					suspended_by_agency_id: string | null;
 					suspension_reason: string | null;
@@ -5452,11 +5643,13 @@ export type Database = {
 				};
 				Insert: {
 					address?: string | null;
+					cover_image_url?: string | null;
 					admin_email?: string | null;
 					created_at?: string;
 					id?: string;
 					name?: string | null;
 					province_id?: string | null;
+					logo_url?: string | null;
 					status?: Database["public"]["Enums"]["account_status"];
 					suspended_by_agency_id?: string | null;
 					suspension_reason?: string | null;
@@ -5465,11 +5658,13 @@ export type Database = {
 				};
 				Update: {
 					address?: string | null;
+					cover_image_url?: string | null;
 					admin_email?: string | null;
 					created_at?: string;
 					id?: string;
 					name?: string | null;
 					province_id?: string | null;
+					logo_url?: string | null;
 					status?: Database["public"]["Enums"]["account_status"];
 					suspended_by_agency_id?: string | null;
 					suspension_reason?: string | null;
@@ -5614,6 +5809,7 @@ export type Database = {
 			};
 			universities: {
 				Row: {
+					cover_image_url: string | null;
 					created_at: string;
 					id: string;
 					name: string;
@@ -5621,6 +5817,7 @@ export type Database = {
 					updated_at: string;
 				};
 				Insert: {
+					cover_image_url?: string | null;
 					created_at?: string;
 					id?: string;
 					name: string;
@@ -5628,6 +5825,7 @@ export type Database = {
 					updated_at?: string;
 				};
 				Update: {
+					cover_image_url?: string | null;
 					created_at?: string;
 					id?: string;
 					name?: string;
@@ -6092,6 +6290,45 @@ export type Database = {
 						columns: ["owner_id"];
 						isOneToOne: false;
 						referencedRelation: "profiles";
+						referencedColumns: ["id"];
+					},
+				];
+			};
+			admin_students_view: {
+				Row: {
+					active_decks_count: number | null;
+					average_quiz_score: number | null;
+					avatar_url: string | null;
+					bookmarks_count: number | null;
+					certificates_count: number | null;
+					classrooms_count: number | null;
+					completed_courses_count: number | null;
+					created_at: string | null;
+					credit_balance: number | null;
+					distinct_grades_count: number | null;
+					distinct_subjects_count: number | null;
+					email: string | null;
+					enrolled_courses_count: number | null;
+					full_name: string | null;
+					grade_names: string | null;
+					id: string | null;
+					last_activity_at: string | null;
+					notes_count: number | null;
+					phone: string | null;
+					province_id: string | null;
+					province_name: string | null;
+					quiz_attempts_count: number | null;
+					quizzes_passed_count: number | null;
+					student_status: Database["public"]["Enums"]["account_status"] | null;
+					subject_names: string | null;
+					updated_at: string | null;
+				};
+				Relationships: [
+					{
+						foreignKeyName: "profiles_province_id_fkey";
+						columns: ["province_id"];
+						isOneToOne: false;
+						referencedRelation: "provinces";
 						referencedColumns: ["id"];
 					},
 				];
@@ -6592,11 +6829,13 @@ export type Database = {
 				};
 				Returns: {
 					address: string | null;
+					cover_image_url: string | null;
 					admin_email: string | null;
 					created_at: string;
 					id: string;
 					name: string | null;
 					province_id: string | null;
+					logo_url: string | null;
 					status: Database["public"]["Enums"]["account_status"];
 					suspended_by_agency_id: string | null;
 					suspension_reason: string | null;
@@ -6620,11 +6859,13 @@ export type Database = {
 				};
 				Returns: {
 					address: string | null;
+					cover_image_url: string | null;
 					admin_email: string | null;
 					created_at: string;
 					id: string;
 					name: string | null;
 					province_id: string | null;
+					logo_url: string | null;
 					status: Database["public"]["Enums"]["account_status"];
 					suspended_by_agency_id: string | null;
 					suspension_reason: string | null;
@@ -6637,6 +6878,10 @@ export type Database = {
 					isOneToOne: true;
 					isSetofReturn: false;
 				};
+			};
+			can_manage_image_owner: {
+				Args: { p_owner_id: string; p_scope: string; p_user_id?: string };
+				Returns: boolean;
 			};
 			attach_certificate_pdf: {
 				Args: { p_certificate_id: string; p_pdf_storage_key: string };
@@ -6889,6 +7134,7 @@ export type Database = {
 			};
 			custom_access_token_hook: { Args: { event: Json }; Returns: Json };
 			delete_discount: { Args: { p_discount_id: string }; Returns: undefined };
+			delete_quiz_cascade: { Args: { p_quiz_id: string }; Returns: boolean };
 			delete_user_account: { Args: never; Returns: undefined };
 			enroll_user_in_course: {
 				Args: { p_course_id: string; p_user_id?: string };
@@ -6978,10 +7224,72 @@ export type Database = {
 					total_students_count: number;
 				}[];
 			};
+			get_admin_student_overview: {
+				Args: { p_student_id: string };
+				Returns: {
+					active_decks_count: number;
+					activity: Json;
+					average_quiz_score: number;
+					best_quiz_score: number;
+					bookmarks_count: number;
+					certificates: Json;
+					certificates_count: number;
+					classrooms: Json;
+					classrooms_count: number;
+					completed_courses_count: number;
+					course_enrollments: Json;
+					deck_progress: Json;
+					distinct_grades_count: number;
+					distinct_subjects_count: number;
+					enrolled_courses_count: number;
+					first_enrolled_at: string | null;
+					in_progress_courses_count: number;
+					last_activity_at: string | null;
+					lessons_completed_count: number;
+					notes_count: number;
+					quiz_attempts: Json;
+					quiz_attempts_count: number;
+					quizzes_failed_count: number;
+					quizzes_passed_count: number;
+					study_minutes_count: number;
+				}[];
+			};
+			get_admin_students_overview: {
+				Args: Record<PropertyKey, never>;
+				Returns: {
+					active_decks_count: number;
+					average_quiz_score: number;
+					bookmarks_count: number;
+					certificates_count: number;
+					classrooms_count: number;
+					completed_courses_count: number;
+					distinct_grades_count: number;
+					distinct_subjects_count: number;
+					email: string | null;
+					enrolled_courses_count: number;
+					full_name: string | null;
+					grade_names: string | null;
+					last_activity_at: string | null;
+					notes_count: number;
+					quiz_attempts_count: number;
+					quizzes_passed_count: number;
+					subject_names: string | null;
+					user_id: string;
+				}[];
+			};
 			get_agency_overview: { Args: { p_agency_id: string }; Returns: Json };
 			get_course_average_rating: {
 				Args: { p_course_id: string };
 				Returns: number;
+			};
+			get_course_card_stats: {
+				Args: { p_course_ids: string[] };
+				Returns: {
+					course_id: string;
+					enrollments_count: number;
+					lessons_count: number;
+					lessons_minutes: number;
+				}[];
 			};
 			get_course_details: {
 				Args: { p_course_id?: string; p_course_slug?: string };
@@ -7033,6 +7341,16 @@ export type Database = {
 			get_course_id_from_section: {
 				Args: { check_section_id: string };
 				Returns: string;
+			};
+			get_course_students: {
+				Args: { p_course_id: string };
+				Returns: {
+					avatar_url: string | null;
+					enrolled_at: string;
+					full_name: string;
+					progress_percentage: number;
+					student_id: string;
+				}[];
 			};
 			get_current_user_role: {
 				Args: never;
@@ -7906,6 +8224,43 @@ export type Database = {
 					isSetofReturn: false;
 				};
 			};
+			can_edit_course_content: {
+				Args: { p_course_id: string; p_user_id?: string };
+				Returns: boolean;
+			};
+			get_lesson_quiz_state: {
+				Args: { p_lesson_id: string; p_quiz_id: string };
+				Returns: Json;
+			};
+			has_user_passed_lesson_quizzes: {
+				Args: { p_lesson_id: string; p_user_id?: string };
+				Returns: boolean;
+			};
+			is_lesson_unlocked_for_user: {
+				Args: { p_lesson_id: string; p_user_id?: string };
+				Returns: boolean;
+			};
+			is_quiz_attached_to_lesson: {
+				Args: { p_lesson_id: string; p_quiz_id: string };
+				Returns: boolean;
+			};
+			lesson_has_quiz: {
+				Args: { p_lesson_id: string };
+				Returns: boolean;
+			};
+			resolve_quiz_for_course_block: {
+				Args: {
+					p_code?: string;
+					p_course_id: string;
+					p_quiz_id?: string;
+					p_slug?: string;
+				};
+				Returns: Json;
+			};
+			start_lesson_quiz_attempt: {
+				Args: { p_lesson_id: string; p_quiz_id: string };
+				Returns: Json;
+			};
 			start_standalone_quiz_attempt: {
 				Args: { p_entrance_code: string; p_user_id?: string };
 				Returns: {
@@ -7929,6 +8284,14 @@ export type Database = {
 					isOneToOne: true;
 					isSetofReturn: false;
 				};
+			};
+			submit_lesson_quiz_attempt: {
+				Args: {
+					p_answers?: Json;
+					p_attempt_id: string;
+					p_lesson_id: string;
+				};
+				Returns: Json;
 			};
 			submit_quiz_answer: {
 				Args: {
@@ -8086,6 +8449,7 @@ export type Database = {
 				Returns: {
 					course_title: string;
 					created_at: string;
+					is_revoked: boolean;
 					issued_at: string;
 					user_full_name: string;
 				}[];

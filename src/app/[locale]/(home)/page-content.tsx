@@ -1,612 +1,557 @@
 import {
-	Apple,
-	ArrowDown,
 	ArrowLeft,
 	ArrowRight,
+	Award,
 	BookOpen,
-	Building,
-	Cloud,
+	Check,
+	CloudDownload,
 	FileText,
 	GraduationCap,
-	HardDrive,
-	Library,
 	Play,
-	ShieldCheck,
-	User,
+	School,
+	Sparkles,
+	Target,
+	Users,
 	WifiOff,
 	Zap,
 } from "lucide-react";
+import Image from "next/image";
 import { getTranslations } from "next-intl/server";
-import { RevealGroup } from "@/components/blocks/reveal-group";
+import type { Locale } from "@/i18n";
 import { Link } from "@/i18n/navigation";
 import { isRtl } from "@/i18n/routing";
 import { serverEnv } from "@/lib/env/server-env";
 import { routes } from "@/lib/routes";
-import { cn } from "@/lib/utils";
+import {
+	HomeCourseCard,
+	HomeFlashcardDeckCard,
+	HomeGeneralBookCard,
+	HomeKankorFormCard,
+	HomeSchoolBookCard,
+} from "./_components/home-cards";
+import type { HomeCatalogData } from "./_components/home-catalog-data";
+import { HorizontalCardSection } from "./_components/horizontal-card-section";
+import { PartnerInstitutionsSection } from "./_components/partner-institutions-section";
 
-export default async function HomeContent({ locale }: { locale: string }) {
-	const [t, ta] = await Promise.all([
+export default async function HomeContent({
+	locale,
+	catalog,
+}: {
+	locale: Locale;
+	catalog: HomeCatalogData;
+}) {
+	const [t, app] = await Promise.all([
 		getTranslations({ locale, namespace: "landing" }),
 		getTranslations({ locale, namespace: "app" }),
 	]);
 
 	const Arrow = isRtl(locale) ? ArrowLeft : ArrowRight;
+	const viewMoreLabel = t("shelves.viewMore");
+	const learnersCount = `${new Intl.NumberFormat(locale).format(2480)}+`;
 
-	const instructorUrl = routes.auth.signup.page({ type: "instructor" });
-	const schoolUrl = routes.auth.signup.page({ type: "school" });
-	const signInUrl = routes.auth.login.page();
-	const playStoreUrl = serverEnv.app.playStoreUrl;
+	const stats = [
+		{
+			value: t("stats.flashcards"),
+			label: t("stats.flashcardsLabel"),
+			icon: Zap,
+			tint: "bg-[#eee8ff] text-[#6b4dd7]",
+		},
+		{
+			value: t("stats.offline"),
+			label: t("stats.offlineLabel"),
+			icon: WifiOff,
+			tint: "bg-[#e1f6ec] text-[#258263]",
+		},
+		{
+			value: t("stats.modules"),
+			label: t("stats.modulesLabel"),
+			icon: BookOpen,
+			tint: "bg-[#e6f1ff] text-[#3a79c2]",
+		},
+		{
+			value: t("showcase.statsRoles"),
+			label: t("showcase.statsRolesLabel"),
+			icon: Users,
+			tint: "bg-[#ffeddf] text-[#c87949]",
+		},
+	] as const;
+
+	const subjects = [
+		{
+			key: "subjectMath",
+			value: 84,
+			color: "#b7f486",
+		},
+		{
+			key: "subjectPhysics",
+			value: 65,
+			color: "#a58cff",
+		},
+		{
+			key: "subjectBio",
+			value: 72,
+			color: "#7ce5d1",
+		},
+	] as const;
+
+	const roles = [
+		{
+			icon: GraduationCap,
+			title: t("showcase.studentTitle"),
+			description: t("showcase.studentDescription"),
+			feature: t("showcase.studentFeature"),
+			cta: t("showcase.studentCta"),
+			href: routes.auth.signup.page({ type: "student" }),
+			tint: "bg-[#e8e0ff] text-[#6246be]",
+		},
+		{
+			icon: BookOpen,
+			title: t("instructor.title"),
+			description: t("instructor.description"),
+			feature: t("showcase.teacherFeature"),
+			cta: t("instructor.cta"),
+			href: routes.auth.signup.page({ type: "instructor" }),
+			tint: "bg-[#dcf4e7] text-[#268064]",
+		},
+		{
+			icon: School,
+			title: t("school.title"),
+			description: t("school.description"),
+			feature: t("showcase.schoolFeature"),
+			cta: t("school.cta"),
+			href: routes.auth.signup.page({ type: "school" }),
+			tint: "bg-[#e0ecff] text-[#427dc5]",
+		},
+	] as const;
+
+	const offlineModules = ["school", "flashcards", "tests"] as const;
+	const offlinePoints = [1, 2, 3] as const;
+	const heroFeatures = ["featureOne", "featureTwo", "featureThree"] as const;
 
 	return (
-		<div className="min-h-screen bg-white">
-			{/* ── Hero ───────────────────────────────────────────── */}
-			<section
-				id="hero"
-				className="relative overflow-hidden px-4 py-28 sm:px-6 sm:py-36 lg:px-8 lg:py-44"
-				style={{
-					background:
-						"linear-gradient(135deg, #040f1e 0%, #0b2240 45%, #1051a0 100%)",
-				}}
-			>
-				{/* dot grid */}
-				<div
-					aria-hidden="true"
-					className="pointer-events-none absolute inset-0 opacity-[0.05]"
-					style={{
-						backgroundImage:
-							"radial-gradient(circle, #ffffff 1px, transparent 1px)",
-						backgroundSize: "32px 32px",
-					}}
-				/>
-				{/* glow */}
-				<div
-					aria-hidden="true"
-					className="pointer-events-none absolute inset-0"
-					style={{
-						background:
-							"radial-gradient(ellipse 80% 60% at 50% 60%, rgba(20,97,184,0.4) 0%, transparent 70%)",
-					}}
-				/>
-
-				<div className="relative mx-auto max-w-4xl text-center">
+		<div className="min-h-screen overflow-x-clip bg-[#f9faff] text-[#19243b] dark:bg-[#141b2c] dark:text-slate-100">
+			{/* Hero */}
+			<section className="mx-auto max-w-[1320px] px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
+				<div className="relative isolate overflow-hidden rounded-[26px] border border-white/10 bg-[#0f1a2c] bg-[radial-gradient(circle_at_6%_112%,rgba(94,207,173,.22),transparent_36%),radial-gradient(circle_at_88%_-10%,rgba(137,100,255,.36),transparent_42%),linear-gradient(125deg,#0f1a2c_4%,#16223a_58%,#20223f_100%)] text-white shadow-[0_34px_80px_-46px_rgba(14,19,49,.7)] sm:rounded-[34px]">
 					<div
-						className="mb-6 flex justify-center animate-in fade-in slide-in-from-bottom-4 fill-mode-both duration-500"
-						style={{ animationDelay: "0ms" }}
-					>
-						<span className="inline-flex items-center rounded-full border border-white/15 bg-white/10 px-4 py-1.5 text-xs font-medium text-white/80 backdrop-blur-sm">
-							{t("hero.badge")}
-						</span>
+						aria-hidden="true"
+						className="pointer-events-none absolute inset-0 opacity-[.13] [background-image:radial-gradient(rgba(255,255,255,.6)_.7px,transparent_.7px)] [background-size:24px_24px]"
+					/>
+
+					<div className="relative z-10 grid items-stretch lg:grid-cols-[minmax(0,1fr)_minmax(0,44%)]">
+						{/* Copy */}
+						<div className="px-5 py-10 sm:px-9 sm:py-12 lg:px-12 lg:py-14">
+							<span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.07] px-3 py-1.5 text-[11px] font-bold text-white/80 backdrop-blur-sm">
+								<Sparkles className="size-3.5 text-[#b7f486]" />
+
+								{t("hero.badge")}
+							</span>
+
+							<h1 className="mt-5 max-w-[540px] text-[2rem] font-black leading-[1.4] tracking-tight sm:text-[2.8rem] lg:text-[3.1rem]">
+								{t.rich("hero.heading", {
+									accent: (chunks) => (
+										<span className="bg-gradient-to-l from-[#b7f486] via-[#7ce5d1] to-[#b8a4ff] bg-clip-text text-transparent">
+											{chunks}
+										</span>
+									),
+								})}
+							</h1>
+
+							<p className="mt-4 max-w-[500px] text-sm leading-7 text-white/60 sm:text-[15px] sm:leading-8">
+								{t("hero.subtitle")}
+							</p>
+
+							<div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
+								<Link
+									href={routes.courses.page()}
+									className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#b7f486] px-6 text-sm font-black text-[#17233a] shadow-lg shadow-black/20 transition hover:bg-[#c9f8a2]"
+								>
+									<Sparkles className="size-4" />
+
+									{t("showcase.previewCta")}
+
+									<Arrow className="size-4" />
+								</Link>
+
+								<Link
+									href={routes.auth.signup.page()}
+									className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/[.06] px-6 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/[.14]"
+								>
+									{t("hero.ctaPrimary")}
+
+									<Arrow className="size-4" />
+								</Link>
+							</div>
+
+							<ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2.5 text-[11px] font-semibold text-white/60">
+								{heroFeatures.map((key) => (
+									<li key={key} className="inline-flex items-center gap-1.5">
+										<span className="flex size-4 items-center justify-center rounded-full bg-[#b7f486]/15 text-[#b7f486]">
+											<Check className="size-2.5" strokeWidth={3.5} />
+										</span>
+
+										{t(`showcase.${key}`)}
+									</li>
+								))}
+							</ul>
+						</div>
+
+						{/* Student holding the app */}
+						<div className="relative mx-4 mb-4 overflow-hidden rounded-[22px] border border-white/10 bg-[#0c1526] sm:mx-6 sm:mb-6 lg:m-0 lg:rounded-none lg:border-0 lg:border-s lg:border-white/10">
+							<div className="relative aspect-[4/5] w-full lg:absolute lg:inset-0 lg:aspect-auto">
+								<Image
+									src="/images/hero/hero-student.jpg"
+									alt={t("hero.imageAlt")}
+									fill
+									priority
+									sizes="(max-width: 1023px) 92vw, 44vw"
+									className="object-cover object-[42%_16%]"
+								/>
+							</div>
+
+							<div
+								aria-hidden="true"
+								className={`pointer-events-none absolute inset-0 ${
+									isRtl(locale)
+										? "bg-[linear-gradient(90deg,transparent_52%,rgba(15,26,44,.6)_100%)]"
+										: "bg-[linear-gradient(270deg,transparent_52%,rgba(15,26,44,.6)_100%)]"
+								}`}
+							/>
+
+							<div className="absolute start-3 top-3 flex items-center gap-1.5 rounded-xl border border-white/15 bg-[#1b2740]/80 px-2.5 py-1.5 text-[10px] font-bold text-white shadow-lg backdrop-blur sm:start-4 sm:top-4">
+								<span className="rounded-md bg-[#b7f486]/15 p-1 text-[#b7f486]">
+									<Sparkles className="size-3" />
+								</span>
+
+								{t("showcase.startHere")}
+							</div>
+
+							<div className="absolute end-3 bottom-3 flex items-center gap-2 rounded-xl border border-white/15 bg-[#1b2740]/80 px-2.5 py-1.5 shadow-lg backdrop-blur sm:end-4 sm:bottom-4">
+								<span className="flex size-7 items-center justify-center rounded-lg bg-[#b7f486]/15 text-[#b7f486]">
+									<Users className="size-3.5" />
+								</span>
+
+								<span className="leading-tight">
+									<strong className="block text-[11px] font-extrabold text-white">
+										{learnersCount}
+									</strong>
+
+									<small className="block text-[9px] text-white/50">
+										{t("showcase.students")}
+									</small>
+								</span>
+							</div>
+						</div>
 					</div>
-
-					<h1
-						className="mb-6 text-4xl font-bold leading-tight tracking-tight text-white sm:text-5xl lg:text-6xl animate-in fade-in slide-in-from-bottom-4 fill-mode-both duration-500"
-						style={{ animationDelay: "100ms" }}
-					>
-						{t.rich("hero.heading", {
-							accent: (chunks) => (
-								<span className="text-blue-300">{chunks}</span>
-							),
-						})}
-					</h1>
-
-					<p
-						className="mx-auto mb-10 max-w-2xl text-lg leading-relaxed text-white/65 sm:text-xl animate-in fade-in slide-in-from-bottom-4 fill-mode-both duration-500"
-						style={{ animationDelay: "200ms" }}
-					>
-						{t("hero.subtitle")}
-					</p>
-
-					<div
-						className="flex flex-col items-center justify-center gap-3 sm:flex-row animate-in fade-in slide-in-from-bottom-4 fill-mode-both duration-500"
-						style={{ animationDelay: "300ms" }}
-					>
-						<a
-							href="#modules"
-							className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-white px-7 py-3.5 text-sm font-semibold text-[#1461B8] shadow-lg transition-transform hover:scale-[1.02] active:scale-[0.99] sm:w-auto"
-						>
-							{t("hero.ctaPrimary")}
-							<ArrowDown className="size-4 shrink-0" />
-						</a>
-						<a
-							href="#educators"
-							className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-7 py-3.5 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20 sm:w-auto"
-						>
-							{t("hero.ctaSecondary")}
-						</a>
-					</div>
-
-					<p
-						className="mt-7 text-sm text-white/60 animate-in fade-in slide-in-from-bottom-4 fill-mode-both duration-500"
-						style={{ animationDelay: "400ms" }}
-					>
-						{t("hero.signInPrompt")}{" "}
-						<a
-							href={signInUrl}
-							className="text-white/70 underline underline-offset-2 transition-colors hover:text-white"
-						>
-							{t("hero.signInLink")}
-						</a>
-					</p>
 				</div>
 			</section>
 
-			{/* ── Stats Strip ────────────────────────────────────── */}
-			<div className="border-y border-gray-100 bg-white">
-				<RevealGroup className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-gray-100 px-4 sm:px-6 lg:px-8 rtl:divide-x-reverse">
-					{(
-						[
-							{ val: t("stats.flashcards"), label: t("stats.flashcardsLabel") },
-							{ val: t("stats.offline"), label: t("stats.offlineLabel") },
-							{ val: t("stats.modules"), label: t("stats.modulesLabel") },
-						] as const
-					).map((s, i) => (
-						<div
-							key={i}
-							className="reveal-item flex flex-col items-center justify-center py-8 text-center"
-							style={{ transitionDelay: `${i * 100}ms` }}
-						>
-							<span className="text-3xl font-bold text-[#1461B8] sm:text-4xl">
-								{s.val}
-							</span>
-							<span className="mt-1.5 text-xs font-medium text-gray-500 sm:text-sm">
-								{s.label}
-							</span>
-						</div>
-					))}
-				</RevealGroup>
-			</div>
-
-			{/* ── Download ───────────────────────────────────────── */}
-			<section className="border-b border-gray-100 bg-white px-4 py-10 sm:px-6 lg:px-8">
-				<RevealGroup className="mx-auto flex max-w-7xl flex-col items-center gap-6 sm:flex-row sm:justify-between">
-					<div className="reveal-item">
-						<p className="text-lg font-bold text-gray-900">
-							{t("download.heading")}
-						</p>
-						<p className="mt-1 text-sm text-gray-500">
-							{t("download.subtitle")}
-						</p>
-					</div>
-
+			{/* Stats */}
+			<section className="mx-auto grid max-w-[1320px] grid-cols-2 gap-3 px-4 pt-5 pb-3 sm:px-6 lg:grid-cols-4 lg:px-8">
+				{stats.map(({ value, label, icon: Icon, tint }) => (
 					<div
-						className="reveal-item flex flex-col gap-3 sm:flex-row"
-						style={{ transitionDelay: "100ms" }}
+						key={label}
+						className="soft-card flex items-center gap-3 p-4 sm:px-5"
 					>
-						{/* Google Play */}
-						<a
-							href={playStoreUrl}
-							target="_blank"
-							rel="noopener noreferrer"
-							className="inline-flex items-center gap-3 rounded-xl bg-gray-900 px-5 py-3 text-white transition-colors hover:bg-gray-800 active:bg-gray-700"
+						<span
+							className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${tint}`}
 						>
-							<Play className="size-6 shrink-0 text-[#00e676]" />
-							<div className="text-start leading-tight">
-								<div className="text-[10px] font-normal text-white/70">
-									{t("download.getItOn")}
-								</div>
-								<div className="text-sm font-semibold">Google Play</div>
-							</div>
-						</a>
+							<Icon className="size-5" />
+						</span>
 
-						{/* App Store — coming soon */}
-						<div
-							className="inline-flex cursor-not-allowed items-center gap-3 rounded-xl bg-gray-100 px-5 py-3 text-gray-400"
-							title={t("download.comingSoon")}
-						>
-							<Apple className="size-6 shrink-0" />
-							<div className="text-start leading-tight">
-								<div className="text-[10px] font-normal">
-									{t("download.comingSoon")}
-								</div>
-								<div className="text-sm font-semibold">App Store</div>
-							</div>
+						<div>
+							<p className="text-xl font-extrabold text-[#1d2841] sm:text-2xl dark:text-slate-100">
+								{value}
+							</p>
+
+							<p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
+								{label}
+							</p>
 						</div>
 					</div>
-				</RevealGroup>
+				))}
 			</section>
 
-			{/* ── App Modules ────────────────────────────────────── */}
-			<section
-				id="modules"
-				className="bg-gray-50 px-4 py-20 sm:px-6 sm:py-28 lg:px-8"
-			>
-				<RevealGroup className="mx-auto max-w-7xl">
-					<div className="reveal-item mb-14 text-center">
-						<h2 className="mb-4 text-3xl font-bold text-gray-900 sm:text-4xl">
-							{t("app.heading")}
-						</h2>
-						<p className="mx-auto max-w-2xl text-lg text-gray-500">
-							{t("app.subtitle")}
-						</p>
-					</div>
+			{/* 1. School Courses Horizontal Row — Video Lesson Card Design */}
+			{catalog.courses.length > 0 && (
+				<HorizontalCardSection
+					id="school-courses"
+					title={t("shelves.courses.title")}
+					subtitle={t("shelves.courses.subtitle")}
+					viewMoreHref={routes.courses.page()}
+					viewMoreLabel={viewMoreLabel}
+				>
+					{catalog.courses.map(({ item, href }) => (
+						<HomeCourseCard key={item.id} course={item} href={href} />
+					))}
+				</HorizontalCardSection>
+			)}
 
-					<div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-						{(
-							[
-								{
-									Icon: BookOpen,
-									bg: "bg-blue-100",
-									color: "text-blue-600",
-									border: "border-blue-100",
-									key: "school",
-								},
-								{
-									Icon: Zap,
-									bg: "bg-amber-100",
-									color: "text-amber-600",
-									border: "border-amber-100",
-									key: "flashcards",
-								},
-								{
-									Icon: FileText,
-									bg: "bg-violet-100",
-									color: "text-violet-600",
-									border: "border-violet-100",
-									key: "tests",
-								},
-								{
-									Icon: Library,
-									bg: "bg-emerald-100",
-									color: "text-emerald-600",
-									border: "border-emerald-100",
-									key: "library",
-								},
-							] as const
-						).map(({ Icon, bg, color, border, key }, i) => (
-							<div
-								key={i}
-								className={cn(
-									"reveal-item rounded-2xl border bg-white p-7 shadow-sm transition-shadow hover:shadow-md",
-									border
-								)}
-								style={{ transitionDelay: `${(i + 1) * 100}ms` }}
-							>
-								<div className={cn("mb-5 inline-flex rounded-xl p-3", bg)}>
-									<Icon className={cn("size-6", color)} />
-								</div>
-								<h3 className="mb-3 text-base font-semibold text-gray-900">
-									{t(`app.${key}.title`)}
-								</h3>
-								<p className="text-sm leading-relaxed text-gray-500">
-									{t(`app.${key}.description`)}
-								</p>
-							</div>
-						))}
-					</div>
-				</RevealGroup>
-			</section>
+			{/* 2. Official School Textbooks Horizontal Row — Book-Spine Layout */}
+			{catalog.schoolBooks.length > 0 && (
+				<HorizontalCardSection
+					id="school-books"
+					title={t("shelves.schoolBooks.title")}
+					subtitle={t("shelves.schoolBooks.subtitle")}
+					viewMoreHref={routes.libraries.page()}
+					viewMoreLabel={viewMoreLabel}
+					surface="tinted"
+				>
+					{catalog.schoolBooks.map(({ item, href }) => (
+						<HomeSchoolBookCard key={item.id} book={item} href={href} />
+					))}
+				</HorizontalCardSection>
+			)}
 
-			{/* ── Offline Highlight ───────────────────────────────── */}
-			<section
-				className="relative overflow-hidden px-4 py-20 sm:px-6 sm:py-28 lg:px-8"
-				style={{
-					background:
-						"linear-gradient(135deg, #040f1e 0%, #0b2240 50%, #0d2e55 100%)",
-				}}
-			>
-				<div
-					aria-hidden="true"
-					className="pointer-events-none absolute inset-0 opacity-[0.04]"
-					style={{
-						backgroundImage:
-							"radial-gradient(circle, #ffffff 1px, transparent 1px)",
-						backgroundSize: "28px 28px",
+			{/* 3. General Books & Guides Horizontal Row — Editorial Overlay Design */}
+			{catalog.generalBooks.length > 0 && (
+				<HorizontalCardSection
+					id="general-books"
+					title={t("shelves.generalBooks.title")}
+					subtitle={t("shelves.generalBooks.subtitle")}
+					viewMoreHref={catalog.generalBooksMoreHref}
+					viewMoreLabel={viewMoreLabel}
+				>
+					{catalog.generalBooks.map(({ item, href }) => (
+						<HomeGeneralBookCard key={item.id} book={item} href={href} />
+					))}
+				</HorizontalCardSection>
+			)}
+
+			{/* 4. Smart Flashcards Horizontal Row — Stacked Deck Card Design */}
+			{catalog.decks.length > 0 && (
+				<HorizontalCardSection
+					id="flashcards"
+					title={t("shelves.decks.title")}
+					subtitle={t("shelves.decks.subtitle")}
+					viewMoreHref={routes.decks.page()}
+					viewMoreLabel={viewMoreLabel}
+					surface="tinted"
+				>
+					{catalog.decks.map(({ item, href }) => (
+						<HomeFlashcardDeckCard key={item.id} deck={item} href={href} />
+					))}
+				</HorizontalCardSection>
+			)}
+
+			{/* 5. General Kankor Forms Horizontal Row — Structured Exam Sheet Design */}
+			{catalog.kankorForms.length > 0 && (
+				<HorizontalCardSection
+					id="kankor-forms"
+					title={t("shelves.kankorForms.title")}
+					subtitle={t("shelves.kankorForms.subtitle")}
+					viewMoreHref={routes.quizzes.page()}
+					viewMoreLabel={viewMoreLabel}
+				>
+					{catalog.kankorForms.map(({ item, href }) => (
+						<HomeKankorFormCard key={item.id} quiz={item} href={href} />
+					))}
+				</HorizontalCardSection>
+			)}
+
+			{/* 6. Collaborating Universities & Schools — Campus Card Design */}
+			{catalog.partners.length > 0 && (
+				<PartnerInstitutionsSection
+					institutions={catalog.partners}
+					labels={{
+						title: t("partners.title"),
+						subtitle: t("partners.subtitle"),
+						ctaTitle: t("partners.ctaTitle"),
+						ctaSubtitle: t("partners.ctaSubtitle"),
+						ctaButton: t("partners.ctaButton"),
 					}}
 				/>
+			)}
 
-				<RevealGroup className="relative mx-auto grid max-w-7xl items-center gap-12 lg:grid-cols-2 lg:gap-20">
-					{/* Left: text */}
-					<div>
-						<div className="reveal-item">
-							<span className="mb-6 inline-flex items-center gap-2 rounded-full border border-blue-400/30 bg-blue-500/15 px-4 py-1.5 text-xs font-medium text-blue-300">
-								<WifiOff className="size-3.5 shrink-0" />
-								{t("offline.badgeLabel")}
-							</span>
+			{/* Offline Mobile App Highlight */}
+			<section className="py-16 sm:py-22">
+				<div className="mx-auto grid max-w-[1320px] items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8">
+					<div className="relative mx-auto w-full max-w-lg rounded-[30px] bg-[#e9e2ff] p-5 sm:p-8">
+						<div className="absolute -start-3 -top-5 flex size-20 items-center justify-center rounded-[26px] bg-[#b7f486] text-[#23304a] shadow-lg shadow-[#273953]/10">
+							<CloudDownload className="size-9" />
 						</div>
 
-						<h2
-							className="reveal-item mt-5 text-3xl font-bold text-white sm:text-4xl"
-							style={{ transitionDelay: "100ms" }}
-						>
+						<div className="rounded-[25px] border border-white/65 bg-white p-5 shadow-[0_24px_50px_-31px_rgba(40,32,96,.35)] sm:p-7">
+							<div className="flex items-center justify-between border-b border-slate-100 pb-4">
+								<span className="flex items-center gap-2 text-sm font-extrabold text-[#19243b]">
+									<WifiOff className="size-5 text-[#6a4bd4]" />
+
+									{t("offline.badgeLabel")}
+								</span>
+
+								<span className="size-2 rounded-full bg-[#57d4a7]" />
+							</div>
+
+							{offlineModules.map((key, index) => (
+								<div
+									key={key}
+									className="mt-4 flex items-center gap-3 rounded-2xl bg-[#f8f7fd] p-3"
+								>
+									<span
+										className={`flex size-10 items-center justify-center rounded-xl ${
+											index === 0
+												? "bg-[#e6ddff] text-violet-600"
+												: index === 1
+													? "bg-[#dcf5e7] text-emerald-600"
+													: "bg-[#ffe7d8] text-orange-600"
+										}`}
+									>
+										{index === 0 ? (
+											<BookOpen className="size-5" />
+										) : index === 1 ? (
+											<Zap className="size-5" />
+										) : (
+											<FileText className="size-5" />
+										)}
+									</span>
+
+									<span className="flex-1 text-xs font-bold text-slate-700">
+										{t(`app.${key}.title`)}
+									</span>
+
+									<Check className="size-4 text-emerald-600" />
+								</div>
+							))}
+						</div>
+					</div>
+
+					<div>
+						<span className="inline-flex rounded-full bg-[#eef9ec] px-3 py-1.5 text-[11px] font-bold text-[#297b58]">
+							{t("showcase.offlineLabel")}
+						</span>
+
+						<h2 className="mt-5 text-[1.9rem] font-extrabold leading-[1.5] sm:text-[2.5rem]">
 							{t("offline.heading")}
 						</h2>
-						<p
-							className="reveal-item mt-4 text-lg leading-relaxed text-white/55"
-							style={{ transitionDelay: "200ms" }}
-						>
+
+						<p className="mt-4 max-w-lg text-sm leading-8 text-slate-500 dark:text-slate-400">
 							{t("offline.subtitle")}
 						</p>
 
-						<ul className="mt-10 space-y-6">
-							{(
-								[
-									{
-										Icon: WifiOff,
-										titleKey: "offline.point1Title",
-										descKey: "offline.point1Desc",
-										iconBg: "bg-blue-500/20",
-										iconColor: "text-blue-300",
-									},
-									{
-										Icon: HardDrive,
-										titleKey: "offline.point2Title",
-										descKey: "offline.point2Desc",
-										iconBg: "bg-violet-500/20",
-										iconColor: "text-violet-300",
-									},
-									{
-										Icon: Cloud,
-										titleKey: "offline.point3Title",
-										descKey: "offline.point3Desc",
-										iconBg: "bg-emerald-500/20",
-										iconColor: "text-emerald-300",
-									},
-								] as const
-							).map(({ Icon, titleKey, descKey, iconBg, iconColor }, i) => (
-								<li
-									key={i}
-									className="reveal-item flex gap-4"
-									style={{ transitionDelay: `${300 + i * 100}ms` }}
-								>
-									<div
-										className={cn("mt-0.5 shrink-0 rounded-xl p-2.5", iconBg)}
-									>
-										<Icon className={cn("size-5 shrink-0", iconColor)} />
-									</div>
+						<div className="mt-7 space-y-5">
+							{offlinePoints.map((num) => (
+								<div key={num} className="flex items-start gap-3">
+									<span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#e8f7e7] text-emerald-700">
+										<Check className="size-4" />
+									</span>
+
 									<div>
-										<p className="font-semibold text-white">{t(titleKey)}</p>
-										<p className="mt-1 text-sm leading-relaxed text-white/55">
-											{t(descKey)}
+										<h3 className="text-sm font-bold">
+											{t(`offline.point${num}Title`)}
+										</h3>
+
+										<p className="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">
+											{t(`offline.point${num}Desc`)}
 										</p>
 									</div>
-								</li>
+								</div>
 							))}
-						</ul>
-					</div>
-
-					{/* Right: visual */}
-					<div
-						className="reveal-item flex items-center justify-center lg:justify-end"
-						style={{ transitionDelay: "150ms" }}
-					>
-						<div className="relative w-full max-w-sm">
-							<div
-								aria-hidden="true"
-								className="absolute inset-0 rounded-3xl blur-3xl"
-								style={{ background: "rgba(20,97,184,0.25)" }}
-							/>
-							<div className="relative rounded-3xl border border-white/10 bg-white/5 p-8 backdrop-blur-sm">
-								{/* Status bar */}
-								<div className="mb-6 flex items-center justify-between">
-									<div className="flex items-center gap-2">
-										<div className="h-2 w-2 rounded-full bg-emerald-400" />
-										<span className="text-xs text-white/60">
-											{t("offline.badgeLabel")}
-										</span>
-									</div>
-									<WifiOff className="size-4 text-white/30" />
-								</div>
-
-								{/* Module list */}
-								<div className="space-y-3">
-									{(
-										[
-											{
-												Icon: BookOpen,
-												bg: "bg-blue-500/20",
-												color: "text-blue-300",
-												key: "school",
-											},
-											{
-												Icon: Zap,
-												bg: "bg-amber-500/20",
-												color: "text-amber-300",
-												key: "flashcards",
-											},
-											{
-												Icon: FileText,
-												bg: "bg-violet-500/20",
-												color: "text-violet-300",
-												key: "tests",
-											},
-											{
-												Icon: Library,
-												bg: "bg-emerald-500/20",
-												color: "text-emerald-300",
-												key: "library",
-											},
-										] as const
-									).map(({ Icon, bg, color, key }, i) => (
-										<div
-											key={i}
-											className="flex items-center justify-between rounded-xl border border-white/8 bg-white/5 px-4 py-3"
-										>
-											<div className="flex items-center gap-3">
-												<div className={cn("rounded-lg p-1.5", bg)}>
-													<Icon className={cn("size-4", color)} />
-												</div>
-												<span className="text-sm text-white/80">
-													{t(`app.${key}.title`)}
-												</span>
-											</div>
-											<div className="flex h-5 w-5 items-center justify-center rounded-full bg-emerald-500/20">
-												<div className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-											</div>
-										</div>
-									))}
-								</div>
-
-								{/* Footer bar */}
-								<div className="mt-6 rounded-xl border border-white/8 bg-white/5 px-4 py-3 text-center text-xs text-white/40">
-									{t("offline.badgeLabel")} ✓
-								</div>
-							</div>
 						</div>
+
+						<a
+							href={serverEnv.app.playStoreUrl}
+							target="_blank"
+							rel="noopener noreferrer"
+							className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-[#17233a] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#293c5e]"
+						>
+							<Play className="size-4" />
+							{t("download.getItOn")} Google Play
+						</a>
 					</div>
-				</RevealGroup>
+				</div>
 			</section>
 
-			{/* ── Educators Section ───────────────────────────────── */}
+			{/* Educators */}
 			<section
 				id="educators"
-				className="bg-white px-4 py-20 sm:px-6 sm:py-28 lg:px-8"
+				className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8 lg:py-22"
 			>
-				<RevealGroup className="mx-auto max-w-7xl">
-					<div className="reveal-item mb-14 text-center">
-						<h2 className="mb-4 text-3xl font-bold text-gray-900 sm:text-4xl">
-							{t("educators.heading")}
-						</h2>
-						<p className="mx-auto max-w-2xl text-lg text-gray-500">
-							{t("educators.subtitle")}
-						</p>
-					</div>
+				<div className="mx-auto mb-10 max-w-2xl text-center">
+					<span className="section-kicker">{t("showcase.educatorLabel")}</span>
 
-					<div className="grid gap-6 lg:grid-cols-2">
-						{/* Instructor card */}
-						<div
-							className="reveal-item relative overflow-hidden rounded-3xl p-8 text-white sm:p-10"
-							style={{
-								transitionDelay: "100ms",
-								background: "linear-gradient(135deg, #1461B8 0%, #0a3d8a 100%)",
-							}}
-						>
-							<div
-								aria-hidden="true"
-								className="pointer-events-none absolute -inset-e-6 -top-6 size-44 rounded-full bg-white/6"
-							/>
-							<div
-								aria-hidden="true"
-								className="pointer-events-none absolute -bottom-10 -inset-e-4 size-72 rounded-full bg-white/5"
-							/>
-							<div className="relative">
-								<div className="mb-6 inline-flex rounded-2xl bg-white/15 p-3.5">
-									<GraduationCap className="size-7" />
-								</div>
-								<h3 className="mb-3 text-2xl font-bold sm:text-3xl">
-									{t("instructor.title")}
-								</h3>
-								<p className="mb-8 max-w-sm text-base leading-relaxed text-white/70">
-									{t("instructor.description")}
-								</p>
-								<Link
-									href={instructorUrl}
-									className="inline-flex items-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-semibold text-[#1461B8] transition-transform hover:scale-[1.02] active:scale-[0.98]"
+					<h2 className="section-title mt-4 text-center">
+						{t("educators.heading")}
+					</h2>
+
+					<p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-slate-500 dark:text-slate-400">
+						{t("educators.subtitle")}
+					</p>
+				</div>
+
+				<div className="grid gap-5 lg:grid-cols-3">
+					{roles.map(
+						({ icon: Icon, title, description, feature, cta, href, tint }) => (
+							<div key={title} className="soft-card flex flex-col p-6 sm:p-7">
+								<span
+									className={`flex size-14 items-center justify-center rounded-[20px] ${tint}`}
 								>
-									{t("instructor.cta")}
-									<Arrow className="size-4 shrink-0" />
+									<Icon className="size-7" />
+								</span>
+
+								<h3 className="mt-6 text-lg font-extrabold text-[#19243b] dark:text-slate-100">
+									{title}
+								</h3>
+
+								<p className="mt-3 flex-1 text-xs leading-7 text-slate-500 dark:text-slate-400">
+									{description}
+								</p>
+
+								<p className="mt-4 flex items-center gap-2 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
+									<Check className="size-4" />
+
+									{feature}
+								</p>
+
+								<Link
+									href={href}
+									className="mt-6 inline-flex items-center justify-between rounded-2xl border border-slate-200 px-4 py-3 text-xs font-bold text-[#19243b] transition hover:border-violet-300 hover:bg-violet-50 dark:border-white/10 dark:text-slate-100 dark:hover:border-violet-400 dark:hover:bg-violet-400/10"
+								>
+									{cta}
+
+									<Arrow className="size-4" />
 								</Link>
 							</div>
-						</div>
-
-						{/* School card */}
-						<div
-							className="reveal-item relative overflow-hidden rounded-3xl border border-gray-200 bg-gray-50 p-8 sm:p-10"
-							style={{ transitionDelay: "200ms" }}
-						>
-							<div
-								aria-hidden="true"
-								className="pointer-events-none absolute -inset-e-6 -top-6 size-44 rounded-full bg-[#1461B8]/5"
-							/>
-							<div
-								aria-hidden="true"
-								className="pointer-events-none absolute -bottom-10 -inset-e-4 size-72 rounded-full bg-[#1461B8]/5"
-							/>
-							<div className="relative">
-								<div className="mb-6 inline-flex rounded-2xl bg-[#1461B8]/10 p-3.5">
-									<Building className="size-7 text-[#1461B8]" />
-								</div>
-								<h3 className="mb-3 text-2xl font-bold text-gray-900 sm:text-3xl">
-									{t("school.title")}
-								</h3>
-								<p className="mb-8 max-w-sm text-base leading-relaxed text-gray-500">
-									{t("school.description")}
-								</p>
-								<Link
-									href={schoolUrl}
-									className="inline-flex items-center gap-2 rounded-xl bg-[#1461B8] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:bg-[#1050a0] hover:scale-[1.02] active:scale-[0.98]"
-								>
-									{t("school.cta")}
-									<Arrow className="size-4 shrink-0" />
-								</Link>
-							</div>
-						</div>
-					</div>
-				</RevealGroup>
+						)
+					)}
+				</div>
 			</section>
 
-			{/* ── Data Transparency ──────────────────────────────── */}
-			<section className="bg-[#f0f6ff] px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
-				<RevealGroup className="mx-auto max-w-4xl">
-					<div className="reveal-item rounded-3xl border border-blue-100 bg-white p-8 shadow-sm sm:p-10">
-						<div className="flex flex-col gap-8 lg:flex-row lg:gap-12">
-							{/* Left */}
-							<div className="shrink-0 lg:w-52">
-								<div className="mb-4 inline-flex rounded-2xl bg-blue-50 p-3.5">
-									<ShieldCheck className="size-7 text-[#1461B8]" />
-								</div>
-								<h2 className="text-xl font-bold text-gray-900 sm:text-2xl">
-									{t("privacy.heading")}
-								</h2>
-								<p className="mt-2 text-sm leading-relaxed text-gray-500">
-									{t("privacy.subtitle")}
-								</p>
-							</div>
+			{/* Final CTA */}
+			<section className="mx-auto max-w-[1320px] px-4 pb-20 sm:px-6 lg:px-8 lg:pb-24">
+				<div className="relative isolate overflow-hidden rounded-[30px] bg-[radial-gradient(circle_at_80%_15%,#413c82,transparent_42%),linear-gradient(130deg,#141f34,#222a46)] px-6 py-12 text-center text-white sm:px-10 sm:py-16">
+					<div
+						aria-hidden="true"
+						className="pointer-events-none absolute -start-16 -top-28 size-72 rounded-full border-[45px] border-white/[.035]"
+					/>
 
-							{/* Right: items */}
-							<div className="flex-1 divide-y divide-gray-100">
-								<div className="flex gap-4 pb-5">
-									<div className="mt-0.5 shrink-0 rounded-lg bg-blue-100 p-1.5">
-										<User className="size-4 text-[#1461B8]" />
-									</div>
-									<div>
-										<p className="text-sm font-semibold text-gray-900">
-											{t("privacy.googleTitle")}
-										</p>
-										<p className="mt-1 text-sm leading-relaxed text-gray-500">
-											{t("privacy.googleDesc")}
-										</p>
-									</div>
-								</div>
-								<div className="flex gap-4 py-5">
-									<div className="mt-0.5 shrink-0 rounded-lg bg-violet-100 p-1.5">
-										<Zap className="size-4 text-violet-600" />
-									</div>
-									<div>
-										<p className="text-sm font-semibold text-gray-900">
-											{t("privacy.syncTitle")}
-										</p>
-										<p className="mt-1 text-sm leading-relaxed text-gray-500">
-											{t("privacy.syncDesc")}
-										</p>
-									</div>
-								</div>
-								<div className="flex gap-4 pt-5">
-									<div className="mt-0.5 shrink-0 rounded-lg bg-emerald-100 p-1.5">
-										<BookOpen className="size-4 text-emerald-600" />
-									</div>
-									<div>
-										<p className="text-sm font-semibold text-gray-900">
-											{t("privacy.noSaleTitle")}
-										</p>
-										<p className="mt-1 text-sm leading-relaxed text-gray-500">
-											{t("privacy.noSaleDesc")}
-										</p>
-									</div>
-								</div>
+					<Award className="mx-auto size-9 text-[#b7f486]" />
 
-								<div className="pt-6">
-									<Link
-										href={routes.privacyPolicy.page()}
-										className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#1461B8] hover:underline"
-									>
-										{t("privacy.policyLink")}
-										<Arrow className="size-3.5 shrink-0" />
-									</Link>
-								</div>
-							</div>
-						</div>
+					<h2 className="mx-auto mt-5 max-w-2xl text-2xl font-extrabold leading-[1.5] sm:text-3xl">
+						{t("showcase.ctaHeading")}
+					</h2>
+
+					<p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-white/60">
+						{t("showcase.ctaDescription")}
+					</p>
+
+					<div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+						<Link
+							href={routes.courses.page()}
+							className="button-primary bg-[#b7f486] text-[#17233a] shadow-black/20 hover:bg-[#c9f8a2] hover:shadow-primary/25"
+						>
+							{t("showcase.previewCta")}
+
+							<Arrow className="size-4" />
+						</Link>
+
+						<Link
+							href={routes.courses.page()}
+							className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-white/20 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+						>
+							{t("showcase.ctaSecondary")}
+						</Link>
 					</div>
-				</RevealGroup>
+				</div>
 			</section>
 		</div>
 	);

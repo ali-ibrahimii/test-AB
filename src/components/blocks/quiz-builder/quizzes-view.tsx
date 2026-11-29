@@ -1,13 +1,17 @@
 "use client";
 
+import { QueryClientContext } from "@tanstack/react-query";
 import {
 	ClockIcon,
 	CopyIcon,
 	EditIcon,
 	EllipsisIcon,
 	FileTextIcon,
+	GlobeIcon,
+	Link2Icon,
 	ListChecksIcon,
 	Loader2Icon,
+	LockIcon,
 	PlusIcon,
 	PrinterIcon,
 	RotateCcwIcon,
@@ -67,7 +71,9 @@ import type { QuizDraft } from "./types";
 export interface QuizListItem {
 	id: string;
 	title: string;
+	slug?: string | null;
 	entrance_code: string;
+	visibility?: string | null;
 	time_limit_minutes: number | null;
 	max_attempts: number | null;
 	passing_score_percentage: number | null;
@@ -76,6 +82,7 @@ export interface QuizListItem {
 	created_at: string;
 	question_count: number;
 	lesson_title: string | null;
+	course_title?: string | null;
 	school_id: string | null;
 }
 
@@ -155,6 +162,7 @@ export function QuizzesView({
 	footerSlot,
 }: QuizzesViewProps) {
 	const router = useRouter();
+	const queryClient = React.useContext(QueryClientContext);
 	const t = useTranslations("quizBuilder");
 	const tTable = useTranslations("quizBuilder.list.table");
 	const tAnswers = useTranslations("quizBuilder.list.showAnswersLabels");
@@ -189,28 +197,56 @@ export function QuizzesView({
 		setSheetOpen(true);
 	}
 
-	async function confirmDelete() {
-		if (!deleteTarget) return;
+	function refreshQuizzes() {
+		queryClient?.invalidateQueries({ queryKey: ["admin_quizzes_view"] });
+		queryClient?.invalidateQueries({ queryKey: ["quizzes"] });
+		queryClient?.invalidateQueries({ queryKey: ["course-attachable-quizzes"] });
+		queryClient?.invalidateQueries({ queryKey: ["course-block-quiz"] });
+		router.refresh();
+	}
+
+	async function confirmDelete(event?: React.MouseEvent<HTMLButtonElement>) {
+		event?.preventDefault();
+		if (!deleteTarget || isDeleting) return;
 		setIsDeleting(true);
-		const result = await deleteQuiz(deleteTarget.id);
-		setIsDeleting(false);
-		if (result.success) {
-			toast.success(t("toast.quizDeleted", { title: deleteTarget.title }));
-			setDeleteTarget(null);
-			router.refresh();
-		} else {
-			toast.error(result.error ?? t("toast.deleteError"));
+		try {
+			const result = await deleteQuiz(deleteTarget.id);
+			if (result.success) {
+				toast.success(t("toast.quizDeleted", { title: deleteTarget.title }));
+				setDeleteTarget(null);
+				refreshQuizzes();
+			} else {
+				toast.error(result.error ?? t("toast.deleteError"));
+			}
+		} finally {
+			setIsDeleting(false);
 		}
 	}
 
 	function handleSaved() {
 		setSheetOpen(false);
-		router.refresh();
+		refreshQuizzes();
+	}
+
+	function handleBuilderDeleted() {
+		setSheetOpen(false);
+		setEditingDraft(null);
+		refreshQuizzes();
 	}
 
 	function copyCode(code: string) {
 		navigator.clipboard.writeText(code);
 		toast.success(t("toast.codeCopied"));
+	}
+
+	function copyQuizLink(quiz: QuizListItem) {
+		const origin = typeof window !== "undefined" ? window.location.origin : "";
+		const basePath = quiz.slug
+			? routes.quizzes.slug.page({ slug: quiz.slug })
+			: routes.quizzes.page();
+		const url = `${origin}${basePath}?code=${encodeURIComponent(quiz.entrance_code)}`;
+		navigator.clipboard.writeText(url);
+		toast.success(t("toast.linkCopied"));
 	}
 
 	function omrHref(quiz: { id: string; slug?: string | null }) {
@@ -227,7 +263,7 @@ export function QuizzesView({
 
 	function handleImportComplete(summary: ImportRunSummary) {
 		if (summary.insertedCount > 0) {
-			router.refresh();
+			refreshQuizzes();
 		}
 		if (summary.errors.length === 0) {
 			toast.success(t("toast.importSuccess", { count: summary.insertedCount }));
@@ -383,12 +419,28 @@ export function QuizzesView({
 								<TableRow key={quiz.id}>
 									<TableCell>
 										<div className="flex flex-col gap-0.5">
-											<span className="font-medium leading-snug">
-												{quiz.title}
-											</span>
-											{quiz.lesson_title && (
-												<span className="text-xs text-muted-foreground truncate max-w-48">
-													{quiz.lesson_title}
+											<div className="flex flex-wrap items-center gap-1.5">
+												<span className="font-medium leading-snug">
+													{quiz.title}
+												</span>
+												{quiz.visibility === "private" && (
+													<span className="inline-flex items-center gap-1 rounded-full bg-amber-500/10 px-2 py-0.5 text-[11px] font-medium text-amber-700 dark:text-amber-400">
+														<LockIcon className="size-2.5" />
+														{tTable("courseOnly")}
+													</span>
+												)}
+												{quiz.visibility === "public" && (
+													<span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+														<GlobeIcon className="size-2.5" />
+														{tTable("public")}
+													</span>
+												)}
+											</div>
+											{(quiz.course_title || quiz.lesson_title) && (
+												<span className="text-xs text-muted-foreground truncate max-w-60">
+													{quiz.course_title && quiz.lesson_title
+														? `${quiz.course_title} · ${quiz.lesson_title}`
+														: (quiz.course_title ?? quiz.lesson_title)}
 												</span>
 											)}
 											{quiz.shuffle_questions && (
@@ -479,6 +531,10 @@ export function QuizzesView({
 													<CopyIcon className="size-4" />
 													{t("actions.copyCode")}
 												</DropdownMenuItem>
+												<DropdownMenuItem onClick={() => copyQuizLink(quiz)}>
+													<Link2Icon className="size-4" />
+													{t("actions.copyLink")}
+												</DropdownMenuItem>
 												<DropdownMenuSeparator />
 												<DropdownMenuItem onClick={() => openEditQuiz(quiz)}>
 													<EditIcon className="size-4" />
@@ -537,6 +593,7 @@ export function QuizzesView({
 							schoolId={schoolId}
 							agencyId={agencyId}
 							onSave={handleSaved}
+							onDelete={handleBuilderDeleted}
 							onCancel={() => setSheetOpen(false)}
 						/>
 					</div>
@@ -554,7 +611,9 @@ export function QuizzesView({
 			{/* Delete Confirmation */}
 			<AlertDialog
 				open={!!deleteTarget}
-				onOpenChange={(o) => !o && setDeleteTarget(null)}
+				onOpenChange={(o) => {
+					if (!o && !isDeleting) setDeleteTarget(null);
+				}}
 			>
 				<AlertDialogContent>
 					<AlertDialogHeader>

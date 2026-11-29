@@ -1,9 +1,8 @@
 "use client";
 
-import { LogIn, Menu } from "lucide-react";
+import { Menu, X } from "lucide-react";
 import { useLocale } from "next-intl";
-import { memo, ReactNode, useEffect, useState } from "react";
-import { LogoBlueRounded } from "@/components/logos/logos";
+import { memo, type ReactNode, useEffect, useState } from "react";
 import {
 	Accordion,
 	AccordionContent,
@@ -21,6 +20,7 @@ import {
 } from "@/components/ui/sheet";
 import { useIsPathActive } from "@/hooks/route-hooks";
 import { Link } from "@/i18n/navigation";
+import { isRtl } from "@/i18n/routing";
 import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth.provider";
@@ -34,12 +34,11 @@ const NavbarScroll = ({ children }: { children: ReactNode }) => {
 		return () => window.removeEventListener("scroll", onScroll);
 	}, []);
 	return (
-		<header className="fixed top-1.5 z-50 px-3 w-full transition-all duration-300 lg:px-4 bg-transparent">
+		<header className="site-header">
 			<nav
 				className={cn(
-					"flex justify-between mx-auto max-w-7xl rounded-xl border py-1.5 lg:py-2.5 border-slate-200/80 bg-white/80 px-4 shadow-[0_18px_50px_rgba(15,23,42,0.08)] backdrop-blur-lg transition-all duration-300 lg:px-3.5 gap-2",
-					scrolled &&
-						"border-slate-200/70 bg-white/70 shadow-[0_20px_60px_rgba(15,23,42,0.12)]"
+					"mx-auto flex min-h-[62px] max-w-7xl items-center justify-between gap-2 px-3 transition-all duration-300 sm:px-6 lg:min-h-[82px] lg:px-8",
+					scrolled && "min-h-[58px] lg:min-h-[72px]"
 				)}
 			>
 				{children}
@@ -63,10 +62,10 @@ export function DesktopNavLink({
 		<Link
 			href={href}
 			className={cn(
-				"rounded-full px-2 xl:px-4 py-2 text-sm font-medium transition-all duration-200",
+				"rounded-xl px-3 py-2 text-[13px] font-bold transition-colors duration-200",
 				active
-					? "bg-white text-[#0f4f9d] shadow-sm ring-1 ring-slate-200"
-					: "text-slate-600 hover:bg-white hover:text-slate-950"
+					? "bg-primary/10 text-primary"
+					: "text-muted-foreground hover:bg-primary/5 hover:text-primary"
 			)}
 		>
 			{children}
@@ -86,13 +85,13 @@ export function PublicNavbarAuthButton({
 	return (
 		<Link
 			href={isAuthenticated ? dashboardPath : signInUrl}
+			aria-label={isAuthenticated ? dashboardLabel : signInLabel}
 			className={buttonVariants({
 				variant: isAuthenticated ? "ghost" : "default",
 				class: cn(
-					"hidden border rounded-full! text-sm font-medium  transition-colors",
+					"hidden border-none text-xs font-bold transition-colors lg:inline-flex",
 					{
-						"rounded-md border-gray-800 bg-slate-900 px-4 py-2 hover:bg-gray-800 text-gray-200":
-							!isAuthenticated,
+						"button-primary min-h-10 px-4 py-2": !isAuthenticated,
 						"px-0!": isAuthenticated,
 					}
 				),
@@ -102,10 +101,9 @@ export function PublicNavbarAuthButton({
 				<Avatar>
 					<AvatarImage
 						src={profile?.avatar_url || ""}
-						alt={profile?.full_name ?? "User Profile"}
+						alt={profile?.full_name ?? dashboardLabel}
 					/>
 					<AvatarFallback className="text-foreground">
-						{" "}
 						{getInitial(profile?.full_name)}
 					</AvatarFallback>
 				</Avatar>
@@ -116,57 +114,55 @@ export function PublicNavbarAuthButton({
 	);
 }
 
-interface ResolvedNavLink {
+export interface ResolvedNavLink {
 	href: string;
 	label: string;
-	icon?: ReactNode;
-	children?: { href: string; label: string; icon?: ReactNode }[];
+	children?: { href: string; label: string }[];
 }
 
 function MobileAccordion({
 	link,
 	active,
 	onClose,
-	isRtl,
 }: {
 	link: ResolvedNavLink;
 	active: boolean;
 	onClose: () => void;
-	isRtl: boolean;
 }) {
 	const isActive = useIsPathActive();
 
 	return (
-		<Accordion type="single" collapsible className="w-full border-none">
+		<Accordion
+			type="single"
+			collapsible
+			defaultValue={link.href}
+			className="w-full border-none"
+		>
 			<AccordionItem value={link.href} className="border-none">
 				<AccordionTrigger
 					className={cn(
-						"flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-medium transition-colors hover:no-underline [&[data-state=open]>svg]:rotate-180",
+						"flex w-full items-center justify-between rounded-xl px-3 py-2.5 text-sm font-bold transition-colors hover:no-underline [&[data-state=open]>svg]:rotate-180",
 						active
-							? "bg-[#1461B8]/5 text-[#1461B8]"
-							: "text-gray-700 hover:bg-gray-50"
+							? "text-primary"
+							: "text-foreground hover:bg-muted/60 hover:text-primary"
 					)}
 				>
-					<span className="flex items-center gap-2.5">
-						{link.icon}
-						{link.label}
-					</span>
+					<span>{link.label}</span>
 				</AccordionTrigger>
 				<AccordionContent>
-					<div className={cn("space-y-0.5 pt-1 pb-2", isRtl ? "pr-4" : "pl-4")}>
-						{link.children!.map((child) => (
+					<div className="ms-3 space-y-0.5 border-s border-border/80 ps-3 pt-1 pb-2">
+						{link.children?.map((child) => (
 							<Link
-								key={child.href}
+								key={child.label}
 								href={child.href}
 								onClick={onClose}
 								className={cn(
-									"flex items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors",
-									isActive(child.href)
-										? "bg-[#1461B8]/5 font-medium text-[#1461B8]"
-										: "text-gray-500 hover:bg-gray-50 hover:text-gray-700"
+									"block rounded-lg px-2.5 py-2 text-[13px] font-medium transition-colors",
+									isActive(child.href.split("?")[0])
+										? "bg-primary/8 font-bold text-primary"
+										: "text-muted-foreground hover:bg-muted/60 hover:text-foreground"
 								)}
 							>
-								{child.icon}
 								{child.label}
 							</Link>
 						))}
@@ -181,15 +177,22 @@ export function MobileNavSheet({
 	navLinks,
 	brandName,
 	signInLabel,
+	dashboardLabel,
+	openMenuLabel,
+	closeMenuLabel,
 }: {
 	navLinks: ResolvedNavLink[];
 	brandName: string;
 	signInLabel: string;
+	dashboardLabel: string;
+	openMenuLabel: string;
+	closeMenuLabel: string;
 }) {
 	const [open, setOpen] = useState(false);
 	const locale = useLocale();
-	const isRtl = locale === "fa" || locale === "ar" || locale === "ps";
+	const rtl = isRtl(locale);
 	const isActive = useIsPathActive();
+	const { isAuthenticated, dashboardPath } = useAuth();
 	const signInUrl = routes.auth.login.page();
 
 	return (
@@ -198,38 +201,43 @@ export function MobileNavSheet({
 				<Button
 					variant="ghost"
 					size="icon"
-					className="md:hidden size-9"
-					aria-label="Open Menu"
+					className="size-9 shrink-0 rounded-xl lg:hidden"
+					aria-label={openMenuLabel}
 				>
 					<Menu className="size-5" />
 				</Button>
 			</SheetTrigger>
 			<SheetContent
+				side={rtl ? "right" : "left"}
 				showCloseButton={false}
-				className="w-[320px] p-0 flex flex-col gap-0 border-none bg-[linear-gradient(180deg,rgba(248,250,252,0.98),rgba(255,255,255,0.97))] backdrop-blur-xl"
+				className="flex w-[min(300px,86vw)] flex-col gap-0 border-border/60 bg-background p-0 shadow-2xl"
 			>
-				<SheetHeader className="border-b border-slate-200/80 py-3.5 text-left bg-white/80 backdrop-blur-xl">
-					<SheetTitle className="sr-only">Menu</SheetTitle>
-					<div className="flex items-center justify-between gap-3 rounded-xl border border-slate-200/70 bg-[linear-gradient(135deg,rgba(20,97,184,0.08),rgba(14,165,233,0.08))] px-3 py-2.5">
+				<SheetHeader className="border-b border-border/60 px-5 py-4 text-start">
+					<SheetTitle className="sr-only">{openMenuLabel}</SheetTitle>
+					<div className="flex items-center justify-between gap-2">
 						<Link
-							href="/"
+							href={routes.home.page()}
 							onClick={() => setOpen(false)}
-							className="flex items-center gap-2.5"
+							className="truncate text-base font-black tracking-tight text-foreground"
 						>
-							<div className="flex size-9 items-center justify-center rounded-2xl bg-white/80 ring-1 ring-inset ring-sky-500/10">
-								<LogoBlueRounded className="size-7" />
-							</div>
-							<div className="flex flex-col">
-								<span className="text-base font-semibold tracking-tight text-slate-900">
-									{brandName}
-								</span>
-							</div>
+							{brandName}
 						</Link>
+
+						<Button
+							type="button"
+							variant="ghost"
+							size="icon"
+							onClick={() => setOpen(false)}
+							aria-label={closeMenuLabel}
+							className="size-8 shrink-0 rounded-lg text-muted-foreground hover:text-foreground"
+						>
+							<X className="size-4" />
+						</Button>
 					</div>
 				</SheetHeader>
 
-				<div className="flex-1 overflow-y-auto overscroll-contain px-3 py-4">
-					<div className="space-y-0.5">
+				<nav className="flex-1 overflow-y-auto overscroll-contain px-4 py-4">
+					<div className="space-y-1">
 						{navLinks.map((link) => {
 							const active = isActive(link.href);
 							if (link.children && link.children.length > 0) {
@@ -239,7 +247,6 @@ export function MobileNavSheet({
 										link={link}
 										active={active}
 										onClose={() => setOpen(false)}
-										isRtl={isRtl}
 									/>
 								);
 							}
@@ -249,28 +256,26 @@ export function MobileNavSheet({
 									href={link.href}
 									onClick={() => setOpen(false)}
 									className={cn(
-										"flex items-center gap-2.5 rounded-[18px] px-3 py-[11px] text-sm font-medium transition-all duration-200",
+										"block rounded-xl px-3 py-2.5 text-sm font-bold transition-colors",
 										active
-											? "bg-[linear-gradient(135deg,rgba(20,97,184,0.1),rgba(14,165,233,0.12))] text-[#1461B8] shadow-sm"
-											: "text-slate-700 hover:bg-slate-50"
+											? "bg-primary/8 text-primary"
+											: "text-foreground hover:bg-muted/60 hover:text-primary"
 									)}
 								>
-									{link.icon}
 									{link.label}
 								</Link>
 							);
 						})}
 					</div>
-				</div>
+				</nav>
 
-				<div className="space-y-2 border-t border-slate-200/80 bg-white/90 p-4 backdrop-blur-xl">
+				<div className="border-t border-border/60 p-4">
 					<Link
-						href={signInUrl}
+						href={isAuthenticated ? dashboardPath : signInUrl}
 						onClick={() => setOpen(false)}
-						className="flex w-full items-center justify-center gap-2 rounded-[18px] bg-[linear-gradient(135deg,#1461B8,#0ea5e9)] py-3 text-sm font-semibold text-white shadow-sm shadow-sky-500/20 transition-all hover:-translate-y-0.5 hover:shadow-md"
+						className="button-primary h-10 w-full rounded-xl text-xs font-bold"
 					>
-						<LogIn className="size-4" />
-						{signInLabel}
+						{isAuthenticated ? dashboardLabel : signInLabel}
 					</Link>
 				</div>
 			</SheetContent>

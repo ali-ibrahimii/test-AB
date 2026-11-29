@@ -67,12 +67,31 @@ export interface DraftContentBlock {
 	// External resource
 	external_resource_url: string | null;
 	external_resource_title: string | null;
+	// Quiz reference (resolved via quiz entrance code, link/slug, or picker)
+	quiz_id: string | null;
 	// Playlist
 	playlist: string | null;
 	// Slug
 	slug: string | null;
 	_isNew?: boolean;
 	_deleted?: boolean;
+}
+
+export interface ResolvedQuizSummary {
+	id: string;
+	title: string;
+	description: string | null;
+	entrance_code: string;
+	slug: string | null;
+	visibility: Enums<"visibility">;
+	course_id: string | null;
+	course_title: string | null;
+	question_count: number;
+	passing_score_percentage: number | null;
+	time_limit_minutes: number | null;
+	max_attempts: number | null;
+	shuffle_questions: boolean;
+	show_correct_answers_after: Enums<"show_correct_answers"> | null;
 }
 
 // ─── Builder UI state ─────────────────────────────────────────────────────────
@@ -106,6 +125,45 @@ export interface NewCourseFormValues {
 	book_id?: string | null;
 	subject_id?: string | null;
 	grade_id?: string | null;
+	/** Public Cloudflare R2 URL shown on the course card (managed separately
+	 *  from the details form — see ImageUploadField). */
+	cover_image_url?: string | null;
+	// ── The rest of the course record, so a course can be fully described
+	// ── before/without leaving the builder.
+	/** One-per-line bullet list shown on the public course page. */
+	learning_objectives: string;
+	/** One-per-line list of what a student should know first. */
+	prerequisites: string;
+	/** Free-text number, kept as a string like price_credits. */
+	estimated_duration_hours: string;
+	promo_video_url: string;
+	welcome_message: string;
+	seo_title: string;
+	seo_description: string;
+}
+
+/**
+ * Splits a textarea into a de-duplicated list, dropping blank lines and
+ * trimming bullet characters people paste in ("- ", "• ", "۱. ").
+ */
+export function parseLines(value: string | null | undefined): string[] {
+	if (!value) return [];
+	const lines = value
+		.split(/\r?\n/)
+		// Also strips Persian/Arabic numbering (۱. ۲-) — course copy is often
+		// written in Dari/Pashto, where those are the usual list markers.
+		.map((line) =>
+			line
+				.replace(/^\s*(?:[-•*]|[0-9\u06F0-\u06F9\u0660-\u0669]+[.)-])\s*/, "")
+				.trim()
+		)
+		.filter((line) => line.length > 0);
+	return Array.from(new Set(lines));
+}
+
+/** Inverse of {@link parseLines} for form initialisation. */
+export function joinLines(items: readonly string[] | null | undefined): string {
+	return (items ?? []).join("\n");
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -148,6 +206,47 @@ export function createEmptyLesson(
 	};
 }
 
+const CONTENT_TYPE_PRIORITY: readonly LessonContentType[] = [
+	"video",
+	"quiz",
+	"pdf_document",
+	"slide_presentation",
+	"audio",
+	"code_playground",
+	"external_resource",
+	"assignment",
+	"text",
+];
+
+/**
+ * A lesson's "main" content type is the most prominent of its live blocks
+ * (video beats pdf beats ... beats text), falling back to the stored
+ * `content_type` when the lesson has no blocks yet.
+ *
+ * New lessons default to `content_type: "video"`, so without deriving here
+ * every lesson shows a VID badge / video chip no matter what it actually
+ * contains.
+ */
+export function deriveLessonContentType(
+	lesson: Pick<DraftLesson, "id" | "content_type">,
+	blocks: readonly Pick<
+		DraftContentBlock,
+		"lesson_id" | "block_type" | "_deleted"
+	>[]
+): LessonContentType {
+	const liveTypes = new Set(
+		blocks
+			.filter((block) => block.lesson_id === lesson.id && !block._deleted)
+			.map((block) => block.block_type)
+	);
+	for (const type of CONTENT_TYPE_PRIORITY) {
+		if (liveTypes.has(type)) {
+			return type;
+		}
+	}
+	return lesson.content_type;
+}
+
 export function createEmptyBlock(
 	lessonId: string,
 	courseId: string,
@@ -176,6 +275,7 @@ export function createEmptyBlock(
 		solution_code: null,
 		external_resource_url: null,
 		external_resource_title: null,
+		quiz_id: null,
 		playlist: null,
 		slug: null,
 		_isNew: true,
@@ -202,4 +302,5 @@ export const ADDABLE_BLOCK_TYPES: LessonContentType[] = [
 	"slide_presentation",
 	"external_resource",
 	"code_playground",
+	"quiz",
 ];

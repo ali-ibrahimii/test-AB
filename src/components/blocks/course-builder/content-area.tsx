@@ -21,6 +21,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { useAtomValue, useSetAtom } from "jotai";
 import {
+	ClipboardCheckIcon,
 	Code2Icon,
 	FileTextIcon,
 	LinkIcon,
@@ -51,7 +52,11 @@ import {
 	reorderBlocksAtom,
 } from "./store";
 import type { DraftContentBlock, LessonContentType } from "./types";
-import { ADDABLE_BLOCK_TYPES, createEmptyBlock } from "./types";
+import {
+	ADDABLE_BLOCK_TYPES,
+	createEmptyBlock,
+	deriveLessonContentType,
+} from "./types";
 
 // ─── Block type icon map (for the "Add block" dropdown) ──────────────────────
 
@@ -63,6 +68,7 @@ const ADD_BLOCK_ICONS: Partial<Record<LessonContentType, React.ElementType>> = {
 	slide_presentation: PresentationIcon,
 	external_resource: LinkIcon,
 	code_playground: Code2Icon,
+	quiz: ClipboardCheckIcon,
 };
 
 // ─── Sortable block wrapper ───────────────────────────────────────────────────
@@ -166,7 +172,11 @@ export function ContentArea() {
 					</h2>
 				</div>
 				<Badge variant="secondary" className="shrink-0 text-xs capitalize">
-					{t(`contentType.${lesson.content_type}` as Parameters<typeof t>[0])}
+					{t(
+						`contentType.${deriveLessonContentType(lesson, blocks)}` as Parameters<
+							typeof t
+						>[0]
+					)}
 				</Badge>
 				{lesson.is_previewable && (
 					<Badge variant="outline" className="shrink-0 text-xs">

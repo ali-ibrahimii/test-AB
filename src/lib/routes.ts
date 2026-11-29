@@ -101,6 +101,13 @@ export const routes = {
 				) => buildPath("/api/import/google-sheet", {}, searchParams, options),
 			},
 		},
+		media: {
+			route: (
+				params: { key: string },
+				searchParams?: Record<string, string>,
+				options: { locale?: string; isAbsolute?: boolean } = {}
+			) => buildPath("/api/media/:key", params, searchParams, options),
+		},
 		omr: {
 			print: {
 				route: (
@@ -147,6 +154,14 @@ export const routes = {
 							options
 						),
 				},
+			},
+		},
+		storage: {
+			health: {
+				route: (
+					searchParams?: Record<string, string>,
+					options: { locale?: string; isAbsolute?: boolean } = {}
+				) => buildPath("/api/storage/health", {}, searchParams, options),
 			},
 		},
 		telegram: {
@@ -257,6 +272,19 @@ export const routes = {
 					searchParams?: Record<string, string>,
 					options: { locale?: string; isAbsolute?: boolean } = {}
 				) => buildPath("/d/admin/courses", {}, searchParams, options),
+				new: {
+					page: (
+						params: { course_id: string },
+						searchParams?: Record<string, string>,
+						options: { locale?: string; isAbsolute?: boolean } = {}
+					) =>
+						buildPath(
+							"/d/admin/courses/new/:course_id",
+							params,
+							searchParams,
+							options
+						),
+				},
 				slug: {
 					page: (
 						params: { slug: string },
@@ -321,6 +349,12 @@ export const routes = {
 					searchParams?: Record<string, string>,
 					options: { locale?: string; isAbsolute?: boolean } = {}
 				) => buildPath("/d/admin/notifications", {}, searchParams, options),
+			},
+			roadmaps: {
+				page: (
+					searchParams?: Record<string, string>,
+					options: { locale?: string; isAbsolute?: boolean } = {}
+				) => buildPath("/d/admin/roadmaps", {}, searchParams, options),
 			},
 			provinces: {
 				page: (
@@ -598,6 +632,12 @@ export const routes = {
 				options: { locale?: string; isAbsolute?: boolean } = {}
 			) => buildPath("/d/bookmarks", {}, searchParams, options),
 		},
+		certificates: {
+			page: (
+				searchParams?: Record<string, string>,
+				options: { locale?: string; isAbsolute?: boolean } = {}
+			) => buildPath("/d/certificates", {}, searchParams, options),
+		},
 		classrooms: {
 			page: (
 				searchParams?: Record<string, string>,
@@ -672,6 +712,12 @@ export const routes = {
 					searchParams?: Record<string, string>,
 					options: { locale?: string; isAbsolute?: boolean } = {}
 				) => buildPath("/d/instructor/account", {}, searchParams, options),
+			},
+			analytics: {
+				page: (
+					searchParams?: Record<string, string>,
+					options: { locale?: string; isAbsolute?: boolean } = {}
+				) => buildPath("/d/instructor/analytics", {}, searchParams, options),
 			},
 			classrooms: {
 				page: (
@@ -762,6 +808,12 @@ export const routes = {
 				) =>
 					buildPath("/d/instructor/notifications", {}, searchParams, options),
 			},
+			roadmaps: {
+				page: (
+					searchParams?: Record<string, string>,
+					options: { locale?: string; isAbsolute?: boolean } = {}
+				) => buildPath("/d/instructor/roadmaps", {}, searchParams, options),
+			},
 			quizzes: {
 				page: (
 					searchParams?: Record<string, string>,
@@ -780,6 +832,12 @@ export const routes = {
 							options
 						),
 				},
+			},
+			settings: {
+				page: (
+					searchParams?: Record<string, string>,
+					options: { locale?: string; isAbsolute?: boolean } = {}
+				) => buildPath("/d/instructor/settings", {}, searchParams, options),
 			},
 			students: {
 				page: (
@@ -949,6 +1007,58 @@ export const routes = {
 						options
 					),
 			},
+			results: {
+				page: (
+					params: { school_id: string },
+					searchParams?: Record<string, string>,
+					options: { locale?: string; isAbsolute?: boolean } = {}
+				) =>
+					buildPath(
+						"/d/school/:school_id/results",
+						params,
+						searchParams,
+						options
+					),
+			},
+			analytics: {
+				page: (
+					params: { school_id: string },
+					searchParams?: Record<string, string>,
+					options: { locale?: string; isAbsolute?: boolean } = {}
+				) =>
+					buildPath(
+						"/d/school/:school_id/analytics",
+						params,
+						searchParams,
+						options
+					),
+			},
+			attendance: {
+				page: (
+					params: { school_id: string },
+					searchParams?: Record<string, string>,
+					options: { locale?: string; isAbsolute?: boolean } = {}
+				) =>
+					buildPath(
+						"/d/school/:school_id/attendance",
+						params,
+						searchParams,
+						options
+					),
+			},
+			settings: {
+				page: (
+					params: { school_id: string },
+					searchParams?: Record<string, string>,
+					options: { locale?: string; isAbsolute?: boolean } = {}
+				) =>
+					buildPath(
+						"/d/school/:school_id/settings",
+						params,
+						searchParams,
+						options
+					),
+			},
 			notifications: {
 				page: (
 					params: { school_id: string },
@@ -990,6 +1100,12 @@ export const routes = {
 			},
 		},
 		tests: {
+			kankor: {
+				page: (
+					searchParams?: Record<string, string>,
+					options: { locale?: string; isAbsolute?: boolean } = {}
+				) => buildPath("/d/tests/kankor", {}, searchParams, options),
+			},
 			passed: {
 				page: (
 					searchParams?: Record<string, string>,
@@ -1035,11 +1151,24 @@ export const routes = {
 			) => buildPath("/delete-account/content.mdx", {}, searchParams, options),
 		},
 	},
+	demo: {
+		page: (
+			searchParams?: Record<string, string>,
+			options: { locale?: string; isAbsolute?: boolean } = {}
+		) => buildPath("/demo", {}, searchParams, options),
+	},
 	home: {
 		page: (
 			searchParams?: Record<string, string>,
 			options: { locale?: string; isAbsolute?: boolean } = {}
 		) => buildPath("/", {}, searchParams, options),
+	},
+	instructors: {
+		page: (
+			params: { slug: string },
+			searchParams?: Record<string, string>,
+			options: { locale?: string; isAbsolute?: boolean } = {}
+		) => buildPath("/instructors/:slug", params, searchParams, options),
 	},
 	libraries: {
 		page: (
@@ -1084,6 +1213,26 @@ export const routes = {
 				options: { locale?: string; isAbsolute?: boolean } = {}
 			) => buildPath("/quizzes/:slug", params, searchParams, options),
 		},
+	},
+	roadmap: {
+		page: (
+			searchParams?: Record<string, string>,
+			options: { locale?: string; isAbsolute?: boolean } = {}
+		) => buildPath("/roadmap", {}, searchParams, options),
+		slug: {
+			page: (
+				params: { slug: string },
+				searchParams?: Record<string, string>,
+				options: { locale?: string; isAbsolute?: boolean } = {}
+			) => buildPath("/roadmap/:slug", params, searchParams, options),
+		},
+	},
+	schools: {
+		page: (
+			params: { school_id: string },
+			searchParams?: Record<string, string>,
+			options: { locale?: string; isAbsolute?: boolean } = {}
+		) => buildPath("/schools/:school_id", params, searchParams, options),
 	},
 	search: {
 		page: (
