@@ -8,6 +8,7 @@ const mocks = vi.hoisted(() => ({
 	requestImageUpload: vi.fn(),
 	finalizeImageUpload: vi.fn(),
 	deleteImageAsset: vi.fn(),
+	deleteOwnerImage: vi.fn(),
 	toastError: vi.fn(),
 	toastSuccess: vi.fn(),
 }));
@@ -16,6 +17,7 @@ vi.mock("@/lib/r2/image-actions", () => ({
 	requestImageUpload: mocks.requestImageUpload,
 	finalizeImageUpload: mocks.finalizeImageUpload,
 	deleteImageAsset: mocks.deleteImageAsset,
+	deleteOwnerImage: mocks.deleteOwnerImage,
 }));
 
 vi.mock("sonner", () => ({
@@ -56,7 +58,7 @@ beforeEach(() => {
 });
 
 describe("ImageUploadField", () => {
-	it("shows the Cloudflare hint and the empty state", () => {
+	it("shows the empty state without storage branding", () => {
 		render(
 			withIntl(
 				<ImageUploadField scope="course" ownerId="c1" onUploaded={vi.fn()} />
@@ -65,7 +67,6 @@ describe("ImageUploadField", () => {
 		expect(
 			screen.getByText("برای بارگذاری تصویر کلیک کن یا فایل را اینجا رها کن")
 		).toBeInTheDocument();
-		expect(screen.getByText("ذخیره‌شده در Cloudflare R2")).toBeInTheDocument();
 		expect(screen.queryByText("حذف تصویر")).not.toBeInTheDocument();
 	});
 
@@ -124,9 +125,7 @@ describe("ImageUploadField", () => {
 			})
 		);
 		expect(mocks.finalizeImageUpload).toHaveBeenCalledWith("a1", "cover");
-		expect(mocks.toastSuccess).toHaveBeenCalledWith(
-			"تصویر در Cloudflare ذخیره شد"
-		);
+		expect(mocks.toastSuccess).toHaveBeenCalledWith("تصویر ذخیره شد");
 		// The image is now removable.
 		expect(screen.getByText("حذف تصویر")).toBeInTheDocument();
 	});
@@ -313,6 +312,38 @@ describe("ImageUploadField", () => {
 
 		await waitFor(() => expect(onRemoved).toHaveBeenCalledTimes(1));
 		expect(mocks.deleteImageAsset).toHaveBeenCalledWith("a2");
+		expect(mocks.toastSuccess).toHaveBeenCalledWith("تصویر حذف شد");
+	});
+
+	it("deletes the R2 object by owner when no assetId was passed", async () => {
+		mocks.deleteOwnerImage.mockResolvedValue({
+			success: true,
+			data: undefined,
+		});
+		const onRemoved = vi.fn();
+
+		render(
+			withIntl(
+				<ImageUploadField
+					scope="course"
+					ownerId="c1"
+					target="cover"
+					value="/api/media/courses/c1/cover/a-cover.png"
+					onUploaded={vi.fn()}
+					onRemoved={onRemoved}
+				/>
+			)
+		);
+
+		fireEvent.click(screen.getByText("حذف تصویر"));
+
+		await waitFor(() => expect(onRemoved).toHaveBeenCalledTimes(1));
+		expect(mocks.deleteOwnerImage).toHaveBeenCalledWith(
+			"course",
+			"c1",
+			"cover"
+		);
+		expect(mocks.deleteImageAsset).not.toHaveBeenCalled();
 		expect(mocks.toastSuccess).toHaveBeenCalledWith("تصویر حذف شد");
 	});
 });

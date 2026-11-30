@@ -186,7 +186,7 @@ export default async function AgencyLayout({ children, params }: Props) {
 				header={header}
 				user={user ?? undefined}
 			/>
-			<SidebarInset>
+			<SidebarInset className="min-h-0">
 				<DashboardTopbar
 					actions={
 						<>

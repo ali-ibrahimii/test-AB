@@ -1852,10 +1852,10 @@
 			"visibilityDescription": "Should this course be visible to all students?",
 			"coverLabel": "Course card image",
 			"coverHint": "Click to upload the cover image, or drop a file here",
-			"coverFormats": "JPG, PNG, WebP or AVIF up to {max}MB — saved to Cloudflare once the course exists",
+			"coverFormats": "JPG, PNG, WebP or AVIF up to {max}MB",
 			"coverInvalidType": "This file type is not supported",
 			"coverTooLarge": "Image is larger than {max}",
-			"coverUploaded": "Course image saved to Cloudflare",
+			"coverUploaded": "Course image saved",
 			"coverFailed": "The course was created but the image upload failed — retry from the edit dialog",
 			"moreDetails": "More course details",
 			"moreDetailsHint": "These appear on the public course page and in search results.",
@@ -1892,7 +1892,7 @@
 			"save": "Save Changes",
 			"saving": "Saving…",
 			"saved": "Course details updated.",
-			"coverLabel": "Course card image (Cloudflare)"
+			"coverLabel": "Course card image"
 		},
 		"header": {
 			"back": "Back to courses",
@@ -1914,7 +1914,8 @@
 		"tree": {
 			"title": "Curriculum",
 			"emptyTitle": "No modules yet",
-			"emptyDescription": "Add your first module to start building."
+			"emptyDescription": "Add your first module to start building.",
+			"resizePanel": "Resize curriculum panel"
 		},
 		"module": {
 			"add": "Add Module",
@@ -2079,13 +2080,12 @@
 		"upload": "Upload image",
 		"replace": "Replace image",
 		"remove": "Remove image",
-		"uploaded": "Image saved to Cloudflare",
+		"uploaded": "Image saved",
 		"removed": "Image removed",
 		"uploadFailed": "Image upload failed",
 		"finalizing": "Saving…",
 		"invalidType": "This file type is not supported",
 		"tooLarge": "Image is larger than {max}",
-		"storedInR2": "Stored in Cloudflare R2",
 		"notConfigured": "Image storage is not configured on the server, so image upload is unavailable.",
 		"notAuthorized": "You are not allowed to upload images for this course or school.",
 		"permissionCheckFailed": "Could not verify image upload permission; please try again.",

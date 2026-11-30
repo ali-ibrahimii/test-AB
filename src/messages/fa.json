@@ -1852,10 +1852,10 @@
 			"visibilityDescription": "آیا همه این کورس را ببیند؟",
 			"coverLabel": "تصویر کارت کورس",
 			"coverHint": "برای بارگذاری تصویر کاور کلیک کن یا فایل را اینجا رها کن",
-			"coverFormats": "JPG، PNG، WebP یا AVIF تا {max}MB — پس از ساخت کورس در Cloudflare ذخیره می‌شود",
+			"coverFormats": "JPG، PNG، WebP یا AVIF تا {max}MB",
 			"coverInvalidType": "این نوع فایل پشتیبانی نمی‌شود",
 			"coverTooLarge": "حجم تصویر بیشتر از {max} است",
-			"coverUploaded": "تصویر کورس در Cloudflare ذخیره شد",
+			"coverUploaded": "تصویر کورس ذخیره شد",
 			"coverFailed": "کورس ساخته شد ولی بارگذاری تصویر ناکام شد — از صفحهٔ ویرایش دوباره تلاش کن",
 			"moreDetails": "جزئیات بیشتر کورس",
 			"moreDetailsHint": "همین‌ها روی صفحهٔ عمومی کورس و در نتایج جست‌وجو دیده می‌شوند.",
@@ -1892,7 +1892,7 @@
 			"save": "ذخیره تغییرات",
 			"saving": "در حال ذخیره…",
 			"saved": "جزئیات کورس به‌روزرسانی شد.",
-			"coverLabel": "تصویر کارت کورس (Cloudflare)"
+			"coverLabel": "تصویر کارت کورس"
 		},
 		"header": {
 			"back": "بازگشت به کورس‌ها",
@@ -1914,7 +1914,8 @@
 		"tree": {
 			"title": "برنامه درسی",
 			"emptyTitle": "هنوز هیچ فصلی نیست",
-			"emptyDescription": "اولین فصل را اضافه کنید تا شروع به ساخت کنید."
+			"emptyDescription": "اولین فصل را اضافه کنید تا شروع به ساخت کنید.",
+			"resizePanel": "تغییر اندازه پنل برنامه درسی"
 		},
 		"module": {
 			"add": "افزودن فصل",
@@ -2079,13 +2080,12 @@
 		"upload": "بارگذاری تصویر",
 		"replace": "تغییر تصویر",
 		"remove": "حذف تصویر",
-		"uploaded": "تصویر در Cloudflare ذخیره شد",
+		"uploaded": "تصویر ذخیره شد",
 		"removed": "تصویر حذف شد",
 		"uploadFailed": "بارگذاری تصویر ناکام شد",
 		"finalizing": "در حال ثبت…",
 		"invalidType": "این نوع فایل پشتیبانی نمی‌شود",
 		"tooLarge": "حجم تصویر بیشتر از {max} است",
-		"storedInR2": "ذخیره‌شده در Cloudflare R2",
 		"notConfigured": "ذخیرهٔ تصویر روی سرور پیکربندی نشده است؛ آپلود تصویر در دسترس نیست.",
 		"notAuthorized": "شما اجازهٔ آپلود تصویر برای این کورس یا مدرسه را ندارید.",
 		"permissionCheckFailed": "بررسی مجوز آپلود تصویر ناموفق بود؛ لطفاً دوباره تلاش کنید.",

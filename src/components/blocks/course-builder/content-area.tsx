@@ -163,7 +163,7 @@ export function ContentArea() {
 	}
 
 	return (
-		<div className="flex h-full flex-col">
+		<div className="flex h-full min-h-0 flex-col">
 			{/* Lesson header */}
 			<div className="flex items-center gap-3 border-b px-6 py-3">
 				<div className="flex-1 min-w-0">
@@ -185,8 +185,9 @@ export function ContentArea() {
 				)}
 			</div>
 
-			{/* Block list */}
-			<ScrollArea className="flex-1">
+			{/* Block list — min-h-0 lets the flex item shrink so the viewport
+			    scrolls instead of growing with its content. */}
+			<ScrollArea className="min-h-0 flex-1">
 				<div className="px-6 py-4 space-y-4">
 					{blocks.length === 0 ? (
 						<div className="flex flex-col items-center justify-center py-16 text-center text-muted-foreground">

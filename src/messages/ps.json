@@ -1852,10 +1852,10 @@
 			"visibilityDescription": "آیا دا کورس به د ټولو لیدو وړ وي؟",
 			"coverLabel": "د کورس کارت انځور",
 			"coverHint": "د کاور انځور پورته کولو لپاره کلیک وکړئ یا فایل دلته پرېږدئ",
-			"coverFormats": "JPG، PNG، WebP یا AVIF تر {max}MB — کورس جوړیدو وروسته په Cloudflare کې خوندي کیږي",
+			"coverFormats": "JPG، PNG، WebP یا AVIF تر {max}MB",
 			"coverInvalidType": "دا ډول فایل نه ملاتړ کیږي",
 			"coverTooLarge": "د انځور اندازه له {max} زیاته ده",
-			"coverUploaded": "د کورس انځور په Cloudflare کې خوندي شو",
+			"coverUploaded": "د کورس انځور خوندي شو",
 			"coverFailed": "کورس جوړ شو خو انځور پورته نشو — د سمون له پاڼې بیا هڅه وکړئ",
 			"moreDetails": "د کورس نور تفصیلات",
 			"moreDetailsHint": "دا په عامه کورس پاڼه او د لټون په پایلو کې ښکاري.",
@@ -1892,7 +1892,7 @@
 			"save": "بدلونونه خوندي کړئ",
 			"saving": "خوندي کیږي…",
 			"saved": "د کورس جزئیات نوي شول.",
-			"coverLabel": "د کورس کارت انځور (Cloudflare)"
+			"coverLabel": "د کورس کارت انځور"
 		},
 		"header": {
 			"back": "کورسونو ته بیرته",
@@ -1914,7 +1914,8 @@
 		"tree": {
 			"title": "نصاب",
 			"emptyTitle": "لاهم هیڅ ماژول نشته",
-			"emptyDescription": "لومړی ماژول اضافه کړئ چې جوړول پیل کړئ."
+			"emptyDescription": "لومړی ماژول اضافه کړئ چې جوړول پیل کړئ.",
+			"resizePanel": "د نصاب پینل اندازه بدل کړئ"
 		},
 		"module": {
 			"add": "ماژول اضافه کول",
@@ -2079,13 +2080,12 @@
 		"upload": "انځور پورته کړئ",
 		"replace": "انځور بدل کړئ",
 		"remove": "انځور لرې کړئ",
-		"uploaded": "انځور په Cloudflare کې خوندي شو",
+		"uploaded": "انځور خوندي شو",
 		"removed": "انځور لرې شو",
 		"uploadFailed": "د انځور پورته کول ناکام شول",
 		"finalizing": "ثبتیږي…",
 		"invalidType": "دا ډول فایل نه ملاتړ کیږي",
 		"tooLarge": "د انځور اندازه له {max} زیاته ده",
-		"storedInR2": "په Cloudflare R2 کې خوندي",
 		"notConfigured": "د انځور ذخیره کول په سرور کې تنظیم نه شوی؛ د انځور پورته کول وړ نه دي.",
 		"notAuthorized": "تاسو د دې کورس یا مکتب لپاره د انځور پورته کولو اجازه نه لرئ.",
 		"permissionCheckFailed": "د انځور پورته کولو د اجازې څېړه ناکامه شوه؛ مهرباني وکړئ بیا هڅه وکړئ.",
