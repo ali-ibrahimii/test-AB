@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { BookOpen, GraduationCap } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 import type { CourseMeta, EnrollmentMeta } from "@/components/blocks/course";
@@ -11,6 +12,7 @@ import {
 	EnrolledCourseCard,
 } from "@/components/blocks/course";
 import { useCourseCardStats } from "@/components/blocks/course/course-stats";
+import { PageHeader, PageShell } from "@/components/blocks/dashboard-ui";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { routes } from "@/lib/routes";
@@ -76,16 +78,24 @@ export default function MyCoursesPage() {
 	);
 
 	return (
-		<div className="space-y-6 p-6">
-			{/* Header */}
-			<div>
-				<h1 className="text-xl font-bold">{t("myCourses")}</h1>
-				{enrollments != null && (
-					<p className="mt-0.5 text-sm text-muted-foreground">
-						{t("courseCount", { count: enrollments.length })}
-					</p>
-				)}
-			</div>
+		<PageShell>
+			<PageHeader
+				icon={GraduationCap}
+				title={t("myCourses")}
+				description={
+					enrollments != null
+						? t("courseCount", { count: enrollments.length })
+						: undefined
+				}
+				actions={
+					<Button asChild variant="outline" size="sm" className="rounded-full">
+						<Link href={routes.d.courses.page()}>
+							<BookOpen className="size-4" />
+							{t("browseCatalog")}
+						</Link>
+					</Button>
+				}
+			/>
 
 			{/* Grid */}
 			{isError ? (
@@ -135,6 +145,6 @@ export default function MyCoursesPage() {
 					})}
 				</CourseGrid>
 			)}
-		</div>
+		</PageShell>
 	);
 }

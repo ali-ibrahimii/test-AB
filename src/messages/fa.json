@@ -3336,6 +3336,7 @@
 				"creditBalance": "موجودی اعتبار"
 			},
 			"continueLearning": "ادامه یادگیری",
+			"progress": "پیشرفت کورس",
 			"resume": "ادامه",
 			"noActiveCourse": "هیچ کورسی در حال پیشرفت نیست",
 			"noActiveCourseSubtitle": "برای شروع یادگیری در یک کورس ثبت‌نام کنید.",

@@ -959,9 +959,19 @@ export function LessonQuizPlayer({
 
 			<Card
 				className={cn(
+					"overflow-hidden",
 					has_passed && "border-emerald-500/40 bg-emerald-500/[0.02]"
 				)}
 			>
+				<div
+					aria-hidden="true"
+					className={cn(
+						"h-1 w-full",
+						has_passed
+							? "bg-gradient-to-r from-emerald-500 via-emerald-400/50 to-transparent"
+							: "bg-gradient-to-r from-primary via-primary/40 to-transparent"
+					)}
+				/>
 				<CardHeader className="space-y-2 border-b">
 					<div className="flex flex-wrap items-start justify-between gap-3">
 						<div className="flex items-start gap-3 min-w-0">
@@ -1016,13 +1026,13 @@ export function LessonQuizPlayer({
 				<CardContent className="space-y-5 pt-5">
 					{/* Metadata chips */}
 					<div className="flex flex-wrap gap-2 text-xs text-muted-foreground">
-						<span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1">
+						<span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background px-3 py-1">
 							<ListChecksIcon className="size-3.5" />
 							{t("metaQuestions", { count: quiz.question_count })}
 						</span>
 
 						{quiz.passing_score_percentage != null && (
-							<span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1">
+							<span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background px-3 py-1">
 								<TargetIcon className="size-3.5" />
 								{t("metaPassingScore", {
 									score: quiz.passing_score_percentage,
@@ -1030,14 +1040,14 @@ export function LessonQuizPlayer({
 							</span>
 						)}
 
-						<span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1">
+						<span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background px-3 py-1">
 							<ClockIcon className="size-3.5" />
 							{quiz.time_limit_minutes != null
 								? t("metaTimeLimit", { minutes: quiz.time_limit_minutes })
 								: t("metaNoTimeLimit")}
 						</span>
 
-						<span className="inline-flex items-center gap-1.5 rounded-md bg-muted px-2.5 py-1">
+						<span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-background px-3 py-1">
 							<RotateCcwIcon className="size-3.5" />
 							{quiz.max_attempts != null
 								? t("metaAttemptsLimited", {
@@ -1240,7 +1250,7 @@ export function LessonQuizPlayer({
 									return (
 										<div
 											key={att.id}
-											className="flex items-center justify-between gap-2 rounded-md border bg-muted/20 px-3 py-2 text-xs"
+											className="flex items-center justify-between gap-2 rounded-xl border border-border/70 bg-card px-3 py-2.5 text-xs"
 										>
 											<span className="font-medium">
 												{t("attemptNumber", { number: att.attempt_number })}

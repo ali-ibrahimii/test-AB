@@ -31,6 +31,8 @@ export type CourseModuleListProps = {
 	expandedModuleIds?: string[];
 	/** Default-open module ids (uncontrolled) */
 	defaultExpandedIds?: string[];
+	/** Set false when the surrounding page already prints its own heading. */
+	showHeader?: boolean;
 	className?: string;
 };
 
@@ -77,7 +79,7 @@ function LessonRow({
 	const content = (
 		<div
 			className={cn(
-				"group flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-colors",
+				"group flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm transition-colors",
 				isChapterLocked
 					? "cursor-not-allowed text-muted-foreground opacity-60"
 					: lesson.is_active
@@ -191,20 +193,21 @@ function ModuleSection({
 	return (
 		<div
 			className={cn(
-				"overflow-hidden rounded-xl border bg-card transition-colors",
-				isOpen && "border-primary/20"
+				"overflow-hidden rounded-2xl border border-border bg-card transition-colors",
+				isOpen &&
+					"border-primary/25 shadow-[0_10px_30px_-28px_rgba(40,33,22,.7)]"
 			)}
 		>
 			{/* Module header */}
 			<button
-				className="flex w-full items-center gap-3 p-4 text-start hover:bg-muted/30 transition-colors"
+				className="flex w-full items-center gap-3 p-3.5 text-start transition-colors hover:bg-muted/30 sm:p-4"
 				onClick={onToggle}
 				aria-expanded={isOpen}
 			>
 				{/* Module number / lock / completion */}
 				<span
 					className={cn(
-						"flex size-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold",
+						"flex size-9 shrink-0 items-center justify-center rounded-xl text-xs font-black tabular-nums",
 						isModuleLocked
 							? "bg-muted text-muted-foreground"
 							: isModuleComplete
@@ -221,9 +224,9 @@ function ModuleSection({
 					)}
 				</span>
 
-				<div className="flex-1 min-w-0">
-					<p className="text-sm font-semibold leading-snug">{module.title}</p>
-					<p className="mt-0.5 text-xs text-muted-foreground">
+				<div className="min-w-0 flex-1">
+					<p className="text-sm font-bold leading-snug">{module.title}</p>
+					<p className="mt-1 text-[11px] text-muted-foreground">
 						{meta.join(" · ")}
 					</p>
 				</div>
@@ -238,7 +241,7 @@ function ModuleSection({
 
 			{/* Lessons list */}
 			{isOpen && module.lessons.length > 0 && (
-				<div className="border-t px-2 py-2 space-y-0.5">
+				<div className="space-y-0.5 border-t border-border/70 px-2 py-2.5">
 					{module.lessons
 						.slice()
 						.sort((a, b) => a.order_index - b.order_index)
@@ -263,6 +266,7 @@ export function CourseModuleList({
 	onLessonClick,
 	expandedModuleIds,
 	defaultExpandedIds,
+	showHeader = true,
 	className,
 }: CourseModuleListProps) {
 	const t = useTranslations("courses.detail");
@@ -313,16 +317,18 @@ export function CourseModuleList({
 	);
 
 	return (
-		<div className={cn("space-y-3", className)}>
+		<div className={cn("space-y-2.5", className)}>
 			{/* Header row */}
-			<div className="flex flex-wrap items-baseline justify-between gap-2">
-				<h2 className="text-xl font-semibold tracking-tight">
-					{t("curriculum")}
-				</h2>
-				<span className="text-xs text-muted-foreground">
-					{summary.join(" · ")}
-				</span>
-			</div>
+			{showHeader && (
+				<div className="flex flex-wrap items-baseline justify-between gap-2 px-1">
+					<h2 className="text-xl font-semibold tracking-tight">
+						{t("curriculum")}
+					</h2>
+					<span className="text-xs text-muted-foreground">
+						{summary.join(" · ")}
+					</span>
+				</div>
+			)}
 
 			{/* Module sections */}
 			{modules

@@ -1,22 +1,10 @@
-import {
-	ArrowLeft,
-	ArrowRight,
-	BookOpen,
-	CheckCircle2,
-	Clock3,
-	GraduationCap,
-	Layers3,
-	MessageCircle,
-	Sparkles,
-	Star,
-	Target,
-} from "lucide-react";
+import { Layers3, MessageCircle, Star } from "lucide-react";
 import { notFound } from "next/navigation";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 
 import CourseDetailClient from "@/app/[locale]/d/(student)/courses/[slug]/course-detail-client";
 
-import { resolveCoverSrc } from "@/components/blocks/course";
+import { CourseSection, resolveCoverSrc } from "@/components/blocks/course";
 import { PublicDeckCard } from "@/components/blocks/decks/public-deck-card";
 import { ResourceDiscussionView } from "@/components/blocks/discussions/ResourceDiscussionView";
 import { LibraryCard } from "@/components/blocks/libraries/library-card";
@@ -128,6 +116,16 @@ export default async function CourseDetailPage({
 	const s = await getTranslations({
 		locale,
 		namespace: "seo",
+	});
+
+	const tCourses = await getTranslations({
+		locale,
+		namespace: "courses",
+	});
+
+	const tDetail = await getTranslations({
+		locale,
+		namespace: "courses.detail",
 	});
 
 	const baseUrl = serverEnv.app.address.replace(/\/$/, "");
@@ -289,7 +287,7 @@ export default async function CourseDetailPage({
 	// ========================================================
 
 	return (
-		<div className="min-h-screen bg-[#faf6ee] text-[#23201b] dark:bg-[#141a18] dark:text-slate-100">
+		<div className="min-h-screen bg-background text-foreground">
 			{/* SEO */}
 
 			<script
@@ -319,15 +317,15 @@ export default async function CourseDetailPage({
 			{/* BREADCRUMB */}
 			{/* ================================================= */}
 
-			<div className="border-b border-border bg-white/80 dark:border-white/10 dark:bg-[#1c2422]">
-				<div className="mx-auto max-w-[1320px] px-4 py-5 sm:px-6 lg:px-8">
+			<div className="border-b border-border/60 bg-card/50">
+				<div className="mx-auto flex max-w-[1240px] items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
 					<Breadcrumb>
-						<BreadcrumbList className="flex flex-wrap items-center gap-2 text-xs">
+						<BreadcrumbList className="flex flex-wrap items-center gap-1.5 text-[11px] font-semibold">
 							<BreadcrumbItem>
 								<BreadcrumbLink asChild>
 									<Link
 										href={routes.home.page()}
-										className="font-medium text-slate-500 transition-colors hover:text-[#0f5f55] dark:text-slate-400"
+										className="text-muted-foreground transition-colors hover:text-primary"
 									>
 										{s("home")}
 									</Link>
@@ -340,7 +338,7 @@ export default async function CourseDetailPage({
 								<BreadcrumbLink asChild>
 									<Link
 										href={routes.courses.page()}
-										className="font-medium text-slate-500 transition-colors hover:text-[#0f5f55] dark:text-slate-400"
+										className="text-muted-foreground transition-colors hover:text-primary"
 									>
 										{s("courses")}
 									</Link>
@@ -350,12 +348,18 @@ export default async function CourseDetailPage({
 							<BreadcrumbSeparator />
 
 							<BreadcrumbItem>
-								<BreadcrumbPage className="max-w-[220px] truncate font-bold text-[#0f5f55] dark:text-[#79c7b6] sm:max-w-md">
+								<BreadcrumbPage className="max-w-[220px] truncate font-bold text-primary sm:max-w-md">
 									{course.title}
 								</BreadcrumbPage>
 							</BreadcrumbItem>
 						</BreadcrumbList>
 					</Breadcrumb>
+
+					{course.subject && (
+						<span className="studio-stamp hidden shrink-0 sm:inline-flex">
+							{course.subject.name}
+						</span>
+					)}
 				</div>
 			</div>
 
@@ -363,228 +367,96 @@ export default async function CourseDetailPage({
 			{/* MAIN CONTENT */}
 			{/* ================================================= */}
 
-			<main className="mx-auto max-w-[1320px] space-y-16 px-4 pb-24 pt-8 sm:px-6 lg:px-8">
-				{/* COURSE DETAILS */}
+			<main className="mx-auto max-w-[1240px] px-4 pb-24 pt-7 sm:px-6 lg:px-8">
+				<CourseDetailClient
+					courseId={course.id}
+					userId={userId}
+					course={course as CourseDetail}
+				>
+					{/* ================================================= */}
+					{/* REVIEWS */}
+					{/* ================================================= */}
 
-				<section>
-					<CourseDetailClient
-						courseId={course.id}
-						userId={userId}
-						course={course as CourseDetail}
-					/>
-				</section>
-
-				{/* ================================================= */}
-				{/* LEARNING OBJECTIVES AND PREREQUISITES */}
-				{/* ================================================= */}
-
-				{(course.learning_objectives?.length > 0 ||
-					course.prerequisites?.length > 0) && (
-					<section className="space-y-7">
-						<div className="flex items-center gap-4">
-							<div className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#e3efe9] text-[#0f5f55] dark:bg-[#79c7b6]/15 dark:text-[#79c7b6]">
-								<Target className="size-6" />
-							</div>
-
-							<div>
-								<h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
-									{s("faqObjectives")}
-								</h2>
-
-								<p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-									{course.title}
-								</p>
-							</div>
-						</div>
-
-						<div className="grid gap-5 md:grid-cols-2">
-							{/* OBJECTIVES */}
-
-							{course.learning_objectives &&
-								course.learning_objectives.length > 0 && (
-									<div className="relative overflow-hidden rounded-[24px] border border-[#e8e0d0] bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#1c2422] sm:p-7">
-										<div className="absolute -end-10 -top-10 size-32 rounded-full bg-violet-100/60 blur-2xl dark:bg-violet-500/10" />
-
-										<div className="relative">
-											<div className="mb-6 flex items-center gap-3">
-												<span className="flex size-11 items-center justify-center rounded-2xl bg-[#e3efe9] text-[#0f5f55] dark:bg-[#79c7b6]/15 dark:text-[#79c7b6]">
-													<Target className="size-5" />
-												</span>
-
-												<h3 className="text-base font-extrabold">
-													{s("faqObjectives")}
-												</h3>
-											</div>
-
-											<ul className="space-y-4">
-												{course.learning_objectives.map((objective, index) => (
-													<li key={index} className="flex items-start gap-3">
-														<span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-emerald-50 text-primary dark:bg-emerald-500/10 dark:text-emerald-400">
-															<CheckCircle2 className="size-4" />
-														</span>
-
-														<span className="text-sm leading-7 text-slate-600 dark:text-slate-300">
-															{objective}
-														</span>
-													</li>
-												))}
-											</ul>
-										</div>
-									</div>
-								)}
-
-							{/* PREREQUISITES */}
-
-							{course.prerequisites && course.prerequisites.length > 0 && (
-								<div className="relative overflow-hidden rounded-[24px] border border-[#e8e0d0] bg-white p-6 shadow-sm dark:border-white/10 dark:bg-[#1c2422] sm:p-7">
-									<div className="absolute -end-10 -top-10 size-32 rounded-full bg-emerald-100/60 blur-2xl dark:bg-emerald-500/10" />
-
-									<div className="relative">
-										<div className="mb-6 flex items-center gap-3">
-											<span className="flex size-11 items-center justify-center rounded-2xl bg-[#e1f7eb] text-[#248565] dark:bg-emerald-500/10 dark:text-emerald-300">
-												<BookOpen className="size-5" />
-											</span>
-
-											<h3 className="text-base font-extrabold">
-												{s("faqPrerequisites")}
-											</h3>
-										</div>
-
-										<ul className="space-y-4">
-											{course.prerequisites.map((prerequisite, index) => (
-												<li key={index} className="flex items-start gap-3">
-													<span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-full bg-[#e1f7eb] text-[#248565] dark:bg-emerald-500/10 dark:text-emerald-300">
-														<CheckCircle2 className="size-4" />
-													</span>
-
-													<span className="text-sm leading-7 text-slate-600 dark:text-slate-300">
-														{prerequisite}
-													</span>
-												</li>
-											))}
-										</ul>
-									</div>
-								</div>
-							)}
-						</div>
-					</section>
-				)}
-
-				{/* ================================================= */}
-				{/* RELATED RESOURCES */}
-				{/* ================================================= */}
-
-				{hasRelatedResources && (
-					<section className="space-y-7">
-						<div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-							<div className="flex items-center gap-4">
-								<span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#e3efe9] text-[#0f5f55] dark:bg-[#79c7b6]/15 dark:text-[#79c7b6]">
-									<Layers3 className="size-6" />
+					<CourseSection
+						icon={Star}
+						title={tDetail("reviews")}
+						description={course.title}
+						action={
+							course.average_rating > 0 ? (
+								<span className="studio-chip">
+									<Star className="size-3 fill-current" aria-hidden="true" />
+									{course.average_rating.toFixed(1)}
 								</span>
+							) : undefined
+						}
+					>
+						<div className="soft-card p-5 sm:p-7">
+							<ReviewsSection
+								target={{
+									type: "course",
+									id: course.id,
+								}}
+								averageRating={course.average_rating}
+								totalReviews={course.total_reviews}
+								userId={userId}
+								canReview={!!course.enrollment}
+							/>
+						</div>
+					</CourseSection>
 
-								<div>
-									<h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
-										{s("relatedResources")}
-									</h2>
+					{/* ================================================= */}
+					{/* DISCUSSIONS (visitors only — students get them in the tabs) */}
+					{/* ================================================= */}
 
-									<p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-										{course.title}
-									</p>
-								</div>
+					{!course.enrollment && (
+						<CourseSection
+							icon={MessageCircle}
+							title={tCourses("discussions")}
+							description={course.title}
+						>
+							<div className="soft-card p-4 sm:p-6">
+								<ResourceDiscussionView
+									resource_type="course"
+									resource_id={course.id}
+									publicView={true}
+								/>
 							</div>
+						</CourseSection>
+					)}
 
-							<span className="inline-flex self-start items-center gap-2 rounded-full border border-border bg-white px-4 py-2 text-xs font-bold text-[#0f5f55] dark:border-white/10 dark:bg-white/5 dark:text-[#79c7b6]">
-								<BookOpen className="size-4" />
+					{/* ================================================= */}
+					{/* RELATED RESOURCES */}
+					{/* ================================================= */}
 
-								{relatedDecks.length +
-									relatedQuizzes.length +
-									relatedBooks.length}
-							</span>
-						</div>
+					{hasRelatedResources && (
+						<CourseSection
+							icon={Layers3}
+							title={s("relatedResources")}
+							description={course.title}
+							action={
+								<span className="studio-chip">
+									{relatedDecks.length +
+										relatedQuizzes.length +
+										relatedBooks.length}
+								</span>
+							}
+						>
+							<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+								{relatedDecks.map((deck) => (
+									<PublicDeckCard key={deck.id} deck={deck} />
+								))}
 
-						<div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-							{relatedDecks.map((deck) => (
-								<PublicDeckCard key={deck.id} deck={deck} />
-							))}
+								{relatedQuizzes.map((quiz) => (
+									<PublicQuizCard key={quiz.id} quiz={quiz} />
+								))}
 
-							{relatedQuizzes.map((quiz) => (
-								<PublicQuizCard key={quiz.id} quiz={quiz} />
-							))}
-
-							{relatedBooks.map((book) => (
-								<LibraryCard key={book.id} book={book as any} />
-							))}
-						</div>
-					</section>
-				)}
-
-				{/* ================================================= */}
-				{/* REVIEWS */}
-				{/* ================================================= */}
-
-				<section className="space-y-7">
-					<div className="flex items-center gap-4">
-						<span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#fff4dc] text-[#d99421] dark:bg-amber-500/10 dark:text-[#f0bd6a]">
-							<Star className="size-6" />
-						</span>
-
-						<div>
-							<h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
-								{/* ReviewsSection has its own translated heading */}
-								{s("courses")}
-							</h2>
-
-							<p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-								{course.title}
-							</p>
-						</div>
-					</div>
-
-					<div className="rounded-[26px] border border-border bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#1c2422] sm:p-7">
-						<ReviewsSection
-							target={{
-								type: "course",
-								id: course.id,
-							}}
-							averageRating={course.average_rating}
-							totalReviews={course.total_reviews}
-							userId={userId}
-							canReview={!!course.enrollment}
-						/>
-					</div>
-				</section>
-
-				{/* ================================================= */}
-				{/* DISCUSSIONS */}
-				{/* ================================================= */}
-
-				<section className="space-y-7">
-					<div className="flex items-center gap-4">
-						<span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-[#e1f7eb] text-[#248565] dark:bg-emerald-500/10 dark:text-emerald-300">
-							<MessageCircle className="size-6" />
-						</span>
-
-						<div>
-							<h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">
-								{s("discussions", {
-									defaultValue: "Course Discussions",
-								})}
-							</h2>
-
-							<p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-								{course.title}
-							</p>
-						</div>
-					</div>
-
-					<div className="rounded-[26px] border border-border bg-white p-5 shadow-sm dark:border-white/10 dark:bg-[#1c2422] sm:p-7">
-						<ResourceDiscussionView
-							resource_type="course"
-							resource_id={course.id}
-							publicView={true}
-						/>
-					</div>
-				</section>
+								{relatedBooks.map((book) => (
+									<LibraryCard key={book.id} book={book as any} />
+								))}
+							</div>
+						</CourseSection>
+					)}
+				</CourseDetailClient>
 			</main>
 		</div>
 	);

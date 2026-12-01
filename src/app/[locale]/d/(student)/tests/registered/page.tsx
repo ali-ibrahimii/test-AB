@@ -1,7 +1,11 @@
-import { Clock, ListChecks } from "lucide-react";
+import { ArrowUpRight, CalendarDays, Clock, ListChecks } from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+	EmptyPanel,
+	PageHeader,
+	PageShell,
+	Panel,
+} from "@/components/blocks/dashboard-ui";
 import { Link } from "@/i18n/navigation";
 import { getCurrentUser } from "@/lib/auth/session";
 import { routes } from "@/lib/routes";
@@ -30,59 +34,68 @@ export default async function RegisteredQuizzesPage() {
 	const registrations = user ? await fetchRegisteredQuizzes(user.id) : [];
 
 	return (
-		<div className="space-y-6 p-6">
-			<div>
-				<h1 className="text-xl font-bold">{t("title")}</h1>
-				<p className="mt-0.5 text-sm text-muted-foreground">
-					{t("description")}
-				</p>
-			</div>
+		<PageShell>
+			<PageHeader
+				icon={Clock}
+				title={t("title")}
+				description={t("description")}
+			/>
 
 			{registrations.length === 0 ? (
-				<div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-muted/30 py-20 text-center">
-					<p className="text-sm font-medium">{t("empty.title")}</p>
-					<p className="text-xs text-muted-foreground">{t("empty.subtitle")}</p>
-				</div>
+				<EmptyPanel
+					icon={ListChecks}
+					title={t("empty.title")}
+					description={t("empty.subtitle")}
+				/>
 			) : (
-				<div className="flex flex-col gap-3">
-					{registrations.map((registration) => {
-						const quiz = registration.quizzes;
-						if (!quiz) return null;
+				<Panel>
+					<div className="divide-y divide-border/60">
+						{registrations.map((registration) => {
+							const quiz = registration.quizzes;
+							if (!quiz) return null;
 
-						return (
-							<Card key={registration.id}>
-								<CardContent className="flex items-start gap-3 p-4">
-									<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+							return (
+								<article
+									key={registration.id}
+									className="flex items-start gap-3.5 px-5 py-4 transition-colors hover:bg-muted/40"
+								>
+									<span className="mt-0.5 grid size-11 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-700 ring-1 ring-sky-600/15 dark:bg-sky-500/10 dark:text-sky-300">
 										<ListChecks className="size-5" />
-									</div>
+									</span>
 									<div className="min-w-0 flex-1">
-										{quiz.slug ? (
-											<Link
-												href={routes.quizzes.slug.page({ slug: quiz.slug })}
-												className="text-sm font-semibold leading-snug hover:underline"
-											>
-												{quiz.title}
-											</Link>
-										) : (
-											<h3 className="text-sm font-semibold leading-snug">
-												{quiz.title}
-											</h3>
-										)}
-										{quiz.description && (
-											<p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+										<div className="flex items-start justify-between gap-3">
+											{quiz.slug ? (
+												<Link
+													href={routes.quizzes.slug.page({ slug: quiz.slug })}
+													className="text-sm leading-snug font-semibold text-foreground hover:text-primary hover:underline"
+												>
+													{quiz.title}
+												</Link>
+											) : (
+												<h3 className="text-sm leading-snug font-semibold text-foreground">
+													{quiz.title}
+												</h3>
+											)}
+											{quiz.slug ? (
+												<ArrowUpRight className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+											) : null}
+										</div>
+										{quiz.description ? (
+											<p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
 												{quiz.description}
 											</p>
-										)}
-										<div className="mt-2 flex flex-wrap items-center gap-1.5">
-											{quiz.time_limit_minutes != null && (
-												<Badge variant="outline" className="gap-1 font-normal">
+										) : null}
+										<div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
+											{quiz.time_limit_minutes != null ? (
+												<span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-foreground">
 													<Clock className="size-3" />
 													{t("timeLimitMinutes", {
 														count: quiz.time_limit_minutes,
 													})}
-												</Badge>
-											)}
-											<span className="text-xs text-muted-foreground">
+												</span>
+											) : null}
+											<span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+												<CalendarDays className="size-3.5" />
 												{t("registeredOn", {
 													date: new Date(
 														registration.created_at
@@ -91,12 +104,12 @@ export default async function RegisteredQuizzesPage() {
 											</span>
 										</div>
 									</div>
-								</CardContent>
-							</Card>
-						);
-					})}
-				</div>
+								</article>
+							);
+						})}
+					</div>
+				</Panel>
 			)}
-		</div>
+		</PageShell>
 	);
 }

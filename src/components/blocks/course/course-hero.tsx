@@ -4,15 +4,16 @@ import {
 	Award,
 	BookOpen,
 	Check,
-	CheckCircle2,
 	Clock,
 	Globe,
+	GraduationCap,
 	Play,
 	Star,
 	Users,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
+
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
@@ -21,6 +22,7 @@ import { routes } from "@/lib/routes";
 import { cn } from "@/lib/utils";
 import { useAuth } from "@/providers/auth.provider";
 import type { CourseDetail } from "@/types/queries.types";
+
 import type { EnrollmentMeta } from "./course-card";
 import { coverPlaceholderClass, resolveCoverSrc } from "./cover.utils";
 import { CoverFillImage } from "./cover-image";
@@ -56,6 +58,17 @@ export type CourseCtaCardProps = {
 // ============================================================
 // HELPERS
 // ============================================================
+
+const LEVELS = ["beginner", "intermediate", "advanced", "all_levels"] as const;
+
+type CourseLevelKey = (typeof LEVELS)[number];
+
+function toLevelKey(value: unknown): CourseLevelKey | null {
+	if (typeof value !== "string") return null;
+	return (LEVELS as readonly string[]).includes(value)
+		? (value as CourseLevelKey)
+		: null;
+}
 
 /**
  * Total time of the curriculum, summed from each lesson's own duration.
@@ -103,9 +116,17 @@ export function CourseInfo({ course, className }: CourseInfoProps) {
 	const t = useTranslations("courses");
 	const tDetail = useTranslations("courses.detail");
 
-	const levelLabel = course.level ? t(`level_${course.level}` as any) : null;
+	const level = toLevelKey(course.level);
+	const levelLabel = level ? t(`level_${level}`) : null;
 
-	const languageLabel = t(`language_${course.language}` as any);
+	const languageLabel =
+		course.language === "fa"
+			? t("language_fa")
+			: course.language === "ps"
+				? t("language_ps")
+				: course.language === "en"
+					? t("language_en")
+					: course.language;
 
 	const instructorName = course.instructor.name?.trim() || null;
 
@@ -127,221 +148,224 @@ export function CourseInfo({ course, className }: CourseInfoProps) {
 			})
 		: null;
 
+	const facts: { icon: React.ElementType; label: string }[] = [
+		...(course.total_lessons != null && course.total_lessons > 0
+			? [
+					{
+						icon: BookOpen,
+						label: tDetail("totalLessons", { count: course.total_lessons }),
+					},
+				]
+			: []),
+		...(durationText ? [{ icon: Clock, label: durationText }] : []),
+		...(course.total_enrollments != null && course.total_enrollments > 0
+			? [
+					{
+						icon: Users,
+						label: tDetail("totalEnrollments", {
+							count: course.total_enrollments,
+						}),
+					},
+				]
+			: []),
+		{ icon: Award, label: tDetail("certificate") },
+	];
+
 	return (
-		<div className={cn("space-y-7", className)}>
-			{/* META LINE */}
+		<div className={cn("@container space-y-6", className)}>
+			{/* HERO PANEL */}
 
-			<div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-[13px] text-slate-500 dark:text-slate-400">
-				{course.subject && (
-					<span className="font-bold text-[#694bd2] dark:text-violet-300">
-						{course.subject.name}
-					</span>
-				)}
-
-				{course.subject && course.grade?.name && (
-					<span
-						aria-hidden="true"
-						className="size-1 rounded-full bg-slate-300 dark:bg-slate-600"
-					/>
-				)}
-
-				{course.grade?.name && (
-					<span className="font-semibold">{course.grade.name}</span>
-				)}
-
-				{levelLabel && (
-					<>
-						<span
-							aria-hidden="true"
-							className="size-1 rounded-full bg-slate-300 dark:bg-slate-600"
-						/>
-						<span>{levelLabel}</span>
-					</>
-				)}
-
-				<span
+			<section className="studio-hero studio-hero--spruce overflow-hidden p-5 sm:p-8 lg:p-9">
+				<div
 					aria-hidden="true"
-					className="size-1 rounded-full bg-slate-300 dark:bg-slate-600"
+					className="pointer-events-none absolute inset-x-4 bottom-4 top-4 z-0 rounded-[1.4rem] border border-white/8"
 				/>
 
-				<span className="inline-flex items-center gap-1.5">
-					<Globe className="size-3.5" />
-					{languageLabel}
-				</span>
+				<div className="relative z-10">
+					{/* SUBJECT · GRADE */}
 
-				{!course.is_published && (
-					<span className="rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-bold text-red-600 dark:bg-red-500/10 dark:text-red-400">
-						{tDetail("draftStatus")}
-					</span>
-				)}
-			</div>
+					<div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+						{course.subject && (
+							<span className="studio-index text-[#f0bd6a]">
+								{course.subject.name}
+							</span>
+						)}
 
-			{/* TITLE + SUBTITLE */}
-
-			<div className="space-y-3">
-				<h1 className="max-w-3xl text-[1.75rem] font-extrabold leading-[1.4] tracking-tight text-[#19243b] dark:text-white sm:text-4xl sm:leading-[1.35]">
-					{course.title}
-				</h1>
-
-				{course.subtitle && (
-					<p className="max-w-2xl text-[15px] leading-8 text-slate-500 dark:text-slate-400">
-						{course.subtitle}
-					</p>
-				)}
-			</div>
-
-			{/* RATING + INSTRUCTOR + UPDATED */}
-
-			<div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-				{rating > 0 && (
-					<div className="flex items-center gap-2">
-						<span className="text-lg font-extrabold text-[#19243b] dark:text-white">
-							{rating.toFixed(1)}
-						</span>
-
-						<div className="flex items-center gap-0.5">
-							{[1, 2, 3, 4, 5].map((index) => (
-								<Star
-									key={index}
-									className={cn(
-										"size-4",
-										index <= Math.round(rating)
-											? "fill-amber-400 text-amber-400"
-											: "fill-slate-200 text-slate-200 dark:fill-slate-700 dark:text-slate-700"
-									)}
-								/>
-							))}
-						</div>
-
-						{course.total_reviews != null && course.total_reviews > 0 && (
-							<span className="text-xs text-slate-400">
-								({course.total_reviews.toLocaleString()})
+						{course.grade?.name && (
+							<span className="studio-stamp">
+								<GraduationCap className="size-3.5" aria-hidden="true" />
+								{course.grade.name}
 							</span>
 						)}
 					</div>
-				)}
 
-				{instructorName && (
-					<div className="flex items-center gap-2.5">
-						<Avatar className="size-8">
-							<AvatarImage src={course.instructor?.avatar ?? undefined} />
+					{/* TITLE + SUBTITLE */}
 
-							<AvatarFallback className="bg-slate-100 text-[11px] font-bold text-slate-600 dark:bg-slate-700 dark:text-slate-200">
-								{instructorName[0]}
-							</AvatarFallback>
-						</Avatar>
+					<h1 className="studio-hero-title mt-4 max-w-3xl">{course.title}</h1>
 
-						<span className="text-sm text-slate-500 dark:text-slate-400">
-							{tDetail("instructor")}:{" "}
-							<span className="font-bold text-[#19243b] dark:text-slate-100">
-								{instructorName}
+					{course.subtitle && (
+						<p className="mt-4 max-w-2xl text-sm leading-8 text-white/70 sm:text-[15px]">
+							{course.subtitle}
+						</p>
+					)}
+
+					<div className="studio-rule my-7 max-w-xl" />
+
+					{/* RATING + INSTRUCTOR + UPDATED */}
+
+					<div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+						{rating > 0 && (
+							<div className="flex items-center gap-2">
+								<span className="text-lg font-black tabular-nums text-white">
+									{rating.toFixed(1)}
+								</span>
+
+								<div className="flex items-center gap-0.5">
+									{[1, 2, 3, 4, 5].map((index) => (
+										<Star
+											key={index}
+											className={cn(
+												"size-3.5",
+												index <= Math.round(rating)
+													? "fill-[#f0bd6a] text-[#f0bd6a]"
+													: "fill-white/15 text-white/15"
+											)}
+										/>
+									))}
+								</div>
+
+								{course.total_reviews != null && course.total_reviews > 0 && (
+									<span className="text-xs text-white/45">
+										({course.total_reviews.toLocaleString()})
+									</span>
+								)}
+							</div>
+						)}
+
+						{instructorName && (
+							<div className="flex items-center gap-2.5">
+								<Avatar className="size-8 ring-1 ring-white/25 ring-offset-2 ring-offset-transparent">
+									<AvatarImage src={course.instructor?.avatar ?? undefined} />
+
+									<AvatarFallback className="bg-white/15 text-[11px] font-bold text-white">
+										{instructorName[0]}
+									</AvatarFallback>
+								</Avatar>
+
+								<span className="text-xs text-white/60">
+									{tDetail("instructor")}:{" "}
+									<span className="font-bold text-white">{instructorName}</span>
+								</span>
+							</div>
+						)}
+
+						{levelLabel && (
+							<span className="rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-[10px] font-bold text-white">
+								{levelLabel}
 							</span>
-						</span>
+						)}
+
+						{languageLabel && (
+							<span className="inline-flex items-center gap-1.5 text-xs text-white/60">
+								<Globe className="size-3.5" aria-hidden="true" />
+								{languageLabel}
+							</span>
+						)}
+
+						{!course.is_published && (
+							<span className="rounded-full bg-red-500/15 px-2.5 py-1 text-[10px] font-bold text-red-300">
+								{tDetail("draftStatus")}
+							</span>
+						)}
 					</div>
-				)}
 
-				{formattedDate && (
-					<span className="text-xs text-slate-400">
-						{tDetail("lastUpdated", {
-							date: formattedDate,
-						})}
-					</span>
-				)}
-			</div>
+					{/* FACT STRIP */}
 
-			{/* STATS ROW */}
+					<ul className="mt-7 grid gap-x-6 gap-y-3 border-t border-white/12 pt-5 sm:grid-cols-2 lg:grid-cols-4">
+						{facts.map((fact) => (
+							<li key={fact.label} className="flex items-center gap-2.5">
+								<span className="flex size-8 shrink-0 items-center justify-center rounded-lg border border-white/12 bg-white/8 text-[#f0bd6a]">
+									<fact.icon className="size-3.5" aria-hidden="true" />
+								</span>
 
-			<div className="flex flex-wrap items-center gap-x-7 gap-y-3 border-y border-slate-100 py-4 text-sm dark:border-white/10">
-				{course.total_lessons != null && course.total_lessons > 0 && (
-					<span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-300">
-						<BookOpen className="size-4 text-slate-400" />
-
-						<span className="font-bold text-[#19243b] dark:text-white">
-							{course.total_lessons.toLocaleString()}
-						</span>
-
-						{tDetail("totalLessons", {
-							count: course.total_lessons,
-						})}
-					</span>
-				)}
-
-				{durationText && (
-					<span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-300">
-						<Clock className="size-4 text-slate-400" />
-
-						<span className="font-bold text-[#19243b] dark:text-white">
-							{durationText}
-						</span>
-					</span>
-				)}
-
-				{course.total_enrollments != null && course.total_enrollments > 0 && (
-					<span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-300">
-						<Users className="size-4 text-slate-400" />
-
-						<span className="font-bold text-[#19243b] dark:text-white">
-							{course.total_enrollments.toLocaleString()}
-						</span>
-
-						{tDetail("totalEnrollments", {
-							count: course.total_enrollments,
-						})}
-					</span>
-				)}
-
-				<span className="inline-flex items-center gap-2 text-slate-600 dark:text-slate-300">
-					<Award className="size-4 text-slate-400" />
-
-					{tDetail("certificate")}
-				</span>
-			</div>
-
-			{/* LEARNING OBJECTIVES */}
-
-			{course.learning_objectives && course.learning_objectives.length > 0 && (
-				<div>
-					<h3 className="mb-4 text-base font-extrabold tracking-tight text-[#19243b] dark:text-white">
-						{tDetail("objectives")}
-					</h3>
-
-					<ul className="grid gap-x-8 gap-y-3 sm:grid-cols-2">
-						{course.learning_objectives.map((objective, index) => (
-							<li
-								key={index}
-								className="flex items-start gap-2.5 text-sm leading-7 text-slate-600 dark:text-slate-300"
-							>
-								<Check className="mt-1.5 size-4 shrink-0 font-bold text-emerald-500" />
-
-								<span>{objective}</span>
+								<span className="min-w-0 truncate text-[12.5px] font-bold text-white/85">
+									{fact.label}
+								</span>
 							</li>
 						))}
 					</ul>
+
+					{formattedDate && (
+						<p className="mt-5 text-[11px] font-medium text-white/40">
+							{tDetail("lastUpdated", { date: formattedDate })}
+						</p>
+					)}
 				</div>
-			)}
+			</section>
 
-			{/* PREREQUISITES */}
+			{/* OBJECTIVES + PREREQUISITES */}
 
-			{course.prerequisites && course.prerequisites.length > 0 && (
-				<div>
-					<h3 className="mb-3 text-base font-extrabold tracking-tight text-[#19243b] dark:text-white">
-						{tDetail("prerequisites")}
-					</h3>
+			{course.learning_objectives?.length > 0 ||
+			course.prerequisites?.length > 0 ? (
+				<div className="grid gap-4 md:grid-cols-2">
+					{course.learning_objectives?.length > 0 && (
+						<div className="soft-card p-5 sm:p-6">
+							<div className="mb-4 flex items-center gap-2.5">
+								<span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-emerald-500/10 text-emerald-600 dark:text-emerald-400">
+									<Check className="size-4" aria-hidden="true" />
+								</span>
 
-					<ul className="space-y-2">
-						{course.prerequisites.map((prerequisite, index) => (
-							<li
-								key={index}
-								className="flex items-start gap-2.5 text-sm leading-7 text-slate-500 dark:text-slate-400"
-							>
-								<span className="mt-3 size-1.5 shrink-0 rounded-full bg-slate-300 dark:bg-slate-600" />
+								<h3 className="text-sm font-extrabold text-foreground">
+									{tDetail("objectives")}
+								</h3>
+							</div>
 
-								{prerequisite}
-							</li>
-						))}
-					</ul>
+							<ul className="space-y-2.5">
+								{course.learning_objectives.map((objective, index) => (
+									<li
+										key={index}
+										className="flex items-start gap-2.5 text-[13px] leading-7 text-muted-foreground"
+									>
+										<Check
+											aria-hidden="true"
+											className="mt-2 size-3.5 shrink-0 text-emerald-500"
+										/>
+
+										<span>{objective}</span>
+									</li>
+								))}
+							</ul>
+						</div>
+					)}
+
+					{course.prerequisites?.length > 0 && (
+						<div className="soft-card p-5 sm:p-6">
+							<div className="mb-4 flex items-center gap-2.5">
+								<span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+									<BookOpen className="size-4" aria-hidden="true" />
+								</span>
+
+								<h3 className="text-sm font-extrabold text-foreground">
+									{tDetail("prerequisites")}
+								</h3>
+							</div>
+
+							<ul className="space-y-2.5">
+								{course.prerequisites.map((prerequisite, index) => (
+									<li
+										key={index}
+										className="flex items-start gap-2.5 text-[13px] leading-7 text-muted-foreground"
+									>
+										<span className="mt-2.5 size-1.5 shrink-0 rounded-full bg-primary/40" />
+
+										{prerequisite}
+									</li>
+								))}
+							</ul>
+						</div>
+					)}
 				</div>
-			)}
+			) : null}
 		</div>
 	);
 }
@@ -359,8 +383,8 @@ export function CourseCtaCard({
 	discountSlot,
 }: CourseCtaCardProps) {
 	const t = useTranslations("courses");
-	const { isAuthenticated } = useAuth();
 	const tDetail = useTranslations("courses.detail");
+	const { isAuthenticated } = useAuth();
 
 	const ctaLessonMinutes = totalLessonMinutes(course.modules);
 	const ctaDurationText =
@@ -389,51 +413,74 @@ export function CourseCtaCard({
 	return (
 		<div
 			className={cn(
-				"w-full max-w-[400px] overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-[0_20px_50px_-30px_rgba(25,36,59,.25)] dark:border-white/10 dark:bg-[#1c263b]",
+				"w-full overflow-hidden rounded-[26px] border border-border bg-card shadow-[0_24px_60px_-45px_rgba(50,42,28,.7)]",
 				className
 			)}
 		>
 			{/* COVER */}
 
-			<div className="group/cover relative aspect-video w-full overflow-hidden">
-				{coverSrc ? (
-					<CoverFillImage
-						src={coverSrc}
-						alt={course.title}
-						className="object-cover transition-transform duration-500 group-hover/cover:scale-[1.04]"
-						sizes="420px"
-					/>
-				) : (
-					<div
-						className={cn(
-							"flex h-full items-center justify-center",
-							coverPlaceholderClass(course.title)
-						)}
-					>
-						<BookOpen className="size-12 text-white/50" />
-					</div>
-				)}
+			<div className="p-3 pb-0">
+				<div className="group/cover relative aspect-[16/10] w-full overflow-hidden rounded-2xl bg-muted">
+					{coverSrc ? (
+						<CoverFillImage
+							src={coverSrc}
+							alt={course.title}
+							className="object-cover transition-transform duration-500 group-hover/cover:scale-[1.04]"
+							sizes="(max-width: 1024px) 100vw, 420px"
+						/>
+					) : (
+						<div
+							className={cn(
+								"flex h-full items-center justify-center",
+								coverPlaceholderClass(course.title)
+							)}
+						>
+							<BookOpen className="size-12 text-white/50" aria-hidden="true" />
+						</div>
+					)}
 
-				<div className="absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 transition-opacity duration-300 group-hover/cover:opacity-100">
-					<div className="flex size-14 items-center justify-center rounded-full bg-white/95 shadow-xl">
-						<Play className="ms-0.5 size-5 fill-[#19243b] text-[#19243b] rtl:-scale-x-100" />
+					<span className="absolute start-3 top-3 inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/92 px-3 py-1.5 text-[11px] font-extrabold text-[#0f5f55] shadow-sm backdrop-blur">
+						<Award className="size-3.5" aria-hidden="true" />
+						{course.is_free
+							? t("free")
+							: t("priceCredits", { count: course.price_credits ?? 0 })}
+					</span>
+
+					<div className="absolute inset-0 flex items-center justify-center bg-black/25 opacity-0 transition-opacity duration-300 group-hover/cover:opacity-100">
+						<span className="flex size-14 items-center justify-center rounded-full bg-white/95 shadow-xl">
+							<Play className="ms-0.5 size-5 fill-[#0f5f55] text-[#0f5f55] rtl:-scale-x-100" />
+						</span>
 					</div>
 				</div>
 			</div>
 
-			<div className="space-y-5 p-6">
+			<div className="space-y-5 p-5 sm:p-6">
 				{/* PRICE */}
 
-				<div className="flex items-baseline gap-2">
-					{course.is_free ? (
-						<span className="text-3xl font-extrabold tracking-tight text-emerald-600 dark:text-emerald-400">
-							{t("free")}
-						</span>
-					) : (
-						<span className="text-3xl font-extrabold tracking-tight text-[#19243b] dark:text-white">
-							{t("priceCredits", {
-								count: course.price_credits ?? 0,
-							})}
+				<div className="flex items-end justify-between gap-3">
+					<div className="min-w-0">
+						<p className="text-[10px] font-bold uppercase tracking-[0.14em] text-muted-foreground">
+							{tDetail("price")}
+						</p>
+
+						<p
+							className={cn(
+								"mt-1 text-[26px] font-black leading-none tracking-tight",
+								course.is_free
+									? "text-emerald-600 dark:text-emerald-400"
+									: "text-foreground"
+							)}
+						>
+							{course.is_free
+								? t("free")
+								: t("priceCredits", { count: course.price_credits ?? 0 })}
+						</p>
+					</div>
+
+					{isEnrolled && (
+						<span className="studio-chip shrink-0">
+							<Check className="size-3" aria-hidden="true" />
+							{Math.round(progress)}%
 						</span>
 					)}
 				</div>
@@ -441,11 +488,7 @@ export function CourseCtaCard({
 				{/* ENROLLMENT STATE */}
 
 				{!isAuthenticated ? (
-					<Button
-						asChild
-						size="lg"
-						className="h-12 w-full rounded-xl bg-[#19243b] text-sm font-bold text-white hover:bg-[#2a3a5c] dark:bg-white dark:text-[#19243b] dark:hover:bg-slate-200"
-					>
+					<Button asChild size="lg" className="button-primary w-full">
 						<Link
 							href={routes.auth.login.page({
 								next: routes.courses.slug.page({
@@ -458,14 +501,14 @@ export function CourseCtaCard({
 					</Button>
 				) : isEnrolled ? (
 					<div className="space-y-3">
-						<div>
-							<div className="mb-2 flex items-center justify-between text-xs">
+						<div className="rounded-2xl border border-border bg-muted/40 p-3.5">
+							<div className="mb-2 flex items-center justify-between gap-2 text-xs">
 								<span
 									className={cn(
-										"font-semibold",
+										"font-bold",
 										isCompleted
 											? "text-emerald-600 dark:text-emerald-400"
-											: "text-slate-500 dark:text-slate-400"
+											: "text-muted-foreground"
 									)}
 								>
 									{isCompleted
@@ -477,7 +520,7 @@ export function CourseCtaCard({
 											: t("notStarted")}
 								</span>
 
-								<span className="font-bold text-[#19243b] dark:text-white">
+								<span className="font-black tabular-nums text-foreground">
 									{Math.round(progress)}%
 								</span>
 							</div>
@@ -485,19 +528,15 @@ export function CourseCtaCard({
 							<Progress
 								value={progress}
 								className={cn(
-									"h-1.5 bg-slate-100 dark:bg-white/10",
+									"h-1.5 bg-border",
 									isCompleted
 										? "[&_[data-slot=progress-indicator]]:bg-emerald-500"
-										: "[&_[data-slot=progress-indicator]]:bg-[#19243b] dark:[&_[data-slot=progress-indicator]]:bg-white"
+										: "[&_[data-slot=progress-indicator]]:bg-primary"
 								)}
 							/>
 						</div>
 
-						<Button
-							asChild
-							size="lg"
-							className="h-12 w-full rounded-xl bg-[#19243b] text-sm font-bold text-white hover:bg-[#2a3a5c] dark:bg-white dark:text-[#19243b] dark:hover:bg-slate-200"
-						>
+						<Button asChild size="lg" className="button-primary w-full">
 							<Link href={resumeHref ?? "#"}>
 								<Play className="size-4 rtl:-scale-x-100" />
 
@@ -515,46 +554,48 @@ export function CourseCtaCard({
 
 						<Button
 							size="lg"
-							className="h-12 w-full rounded-xl bg-[#694bd2] text-sm font-bold text-white shadow-lg shadow-violet-500/20 hover:bg-[#593bc1]"
+							className="button-primary w-full"
 							onClick={onEnroll}
 							disabled={isEnrolling}
 						>
 							{isEnrolling ? (
-								<span className="size-4 animate-spin rounded-full border-2 border-white/40 border-t-white" />
+								<span className="size-4 animate-spin rounded-full border-2 border-primary-foreground/40 border-t-primary-foreground" />
 							) : course.is_free ? (
 								t("enroll")
 							) : (
-								t("buyForCredits", {
-									count: course.price_credits ?? 0,
-								})
+								t("buyForCredits", { count: course.price_credits ?? 0 })
 							)}
 						</Button>
 					</div>
 				)}
 
-				{/* INCLUDED LIST */}
+				{/* INCLUDED */}
 
-				<ul className="space-y-3 border-t border-slate-100 pt-5 text-sm dark:border-white/10">
+				<ul className="space-y-2.5 border-t border-border/70 pt-5">
 					{course.total_lessons != null && course.total_lessons > 0 && (
-						<li className="flex items-center gap-2.5 text-slate-600 dark:text-slate-300">
-							<BookOpen className="size-4 shrink-0 text-slate-400" />
+						<li className="flex items-center gap-2.5 text-[13px] text-muted-foreground">
+							<span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary">
+								<BookOpen className="size-3.5" aria-hidden="true" />
+							</span>
 
-							{tDetail("totalLessons", {
-								count: course.total_lessons,
-							})}
+							{tDetail("totalLessons", { count: course.total_lessons })}
 						</li>
 					)}
 
 					{ctaDurationText && (
-						<li className="flex items-center gap-2.5 text-slate-600 dark:text-slate-300">
-							<Clock className="size-4 shrink-0 text-slate-400" />
+						<li className="flex items-center gap-2.5 text-[13px] text-muted-foreground">
+							<span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary">
+								<Clock className="size-3.5" aria-hidden="true" />
+							</span>
 
 							{ctaDurationText}
 						</li>
 					)}
 
-					<li className="flex items-center gap-2.5 text-slate-600 dark:text-slate-300">
-						<Award className="size-4 shrink-0 text-slate-400" />
+					<li className="flex items-center gap-2.5 text-[13px] text-muted-foreground">
+						<span className="flex size-7 shrink-0 items-center justify-center rounded-lg bg-primary/8 text-primary">
+							<Award className="size-3.5" aria-hidden="true" />
+						</span>
 
 						{tDetail("certificate")}
 					</li>
@@ -578,7 +619,7 @@ export function CourseHero({
 }: CourseHeroProps) {
 	return (
 		<div className={cn("@container", className)}>
-			<div className="grid items-start gap-10 @3xl:grid-cols-[minmax(0,1fr)_400px]">
+			<div className="grid items-start gap-8 @3xl:grid-cols-[minmax(0,1fr)_380px]">
 				<CourseInfo course={course} />
 
 				<div className="h-fit @3xl:sticky @3xl:top-24">

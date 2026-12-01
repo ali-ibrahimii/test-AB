@@ -1,7 +1,16 @@
-import { CheckCircle2, ClipboardList } from "lucide-react";
+import {
+	CalendarDays,
+	CheckCircle2,
+	ClipboardList,
+	ListChecks,
+} from "lucide-react";
 import { getTranslations } from "next-intl/server";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
+import {
+	EmptyPanel,
+	PageHeader,
+	PageShell,
+	Panel,
+} from "@/components/blocks/dashboard-ui";
 import { getCurrentUser } from "@/lib/auth/session";
 import { createClient } from "@/lib/supabase/server";
 
@@ -29,71 +38,72 @@ export default async function PassedQuizzesPage() {
 	const attempts = user ? await fetchPassedQuizzes(user.id) : [];
 
 	return (
-		<div className="space-y-6 p-6">
-			<div>
-				<h1 className="text-xl font-bold">{t("title")}</h1>
-				<p className="mt-0.5 text-sm text-muted-foreground">
-					{t("description")}
-				</p>
-			</div>
+		<PageShell>
+			<PageHeader
+				icon={CheckCircle2}
+				title={t("title")}
+				description={t("description")}
+			/>
 
 			{attempts.length === 0 ? (
-				<div className="flex flex-col items-center justify-center gap-3 rounded-xl border border-dashed bg-muted/30 py-20 text-center">
-					<p className="text-sm font-medium">{t("empty.title")}</p>
-					<p className="text-xs text-muted-foreground">{t("empty.subtitle")}</p>
-				</div>
+				<EmptyPanel
+					icon={ListChecks}
+					title={t("empty.title")}
+					description={t("empty.subtitle")}
+				/>
 			) : (
-				<div className="flex flex-col gap-3">
-					{attempts.map((attempt) => {
-						const quiz = attempt.quizzes;
-						if (!quiz) return null;
+				<Panel>
+					<div className="divide-y divide-border/60">
+						{attempts.map((attempt) => {
+							const quiz = attempt.quizzes;
+							if (!quiz) return null;
 
-						return (
-							<Card key={attempt.id}>
-								<CardContent className="flex items-start gap-3 p-4">
-									<div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-400">
+							return (
+								<article
+									key={attempt.id}
+									className="flex items-start gap-3.5 px-5 py-4 transition-colors hover:bg-muted/40"
+								>
+									<span className="mt-0.5 grid size-11 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-700 ring-1 ring-emerald-600/15 dark:bg-emerald-500/10 dark:text-emerald-300">
 										<CheckCircle2 className="size-5" />
-									</div>
+									</span>
 									<div className="min-w-0 flex-1">
-										<h3 className="text-sm font-semibold leading-snug">
+										<h3 className="text-sm leading-snug font-semibold text-foreground">
 											{quiz.title}
 										</h3>
-										{quiz.description && (
-											<p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+										{quiz.description ? (
+											<p className="mt-1 line-clamp-2 text-xs leading-5 text-muted-foreground">
 												{quiz.description}
 											</p>
-										)}
-										<div className="mt-2 flex flex-wrap items-center gap-1.5">
+										) : null}
+										<div className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
 											{attempt.score != null &&
-												attempt.max_score_possible != null && (
-													<Badge
-														variant="outline"
-														className="gap-1 font-normal"
-													>
-														<ClipboardList className="size-3" />
-														{t("score", {
-															score: attempt.score,
-															max: attempt.max_score_possible,
-														})}
-													</Badge>
-												)}
-											{attempt.completed_at && (
-												<span className="text-xs text-muted-foreground">
+											attempt.max_score_possible != null ? (
+												<span className="inline-flex items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-xs font-semibold text-foreground tabular-nums">
+													<ClipboardList className="size-3" />
+													{t("score", {
+														score: attempt.score,
+														max: attempt.max_score_possible,
+													})}
+												</span>
+											) : null}
+											{attempt.completed_at ? (
+												<span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+													<CalendarDays className="size-3.5" />
 													{t("completedOn", {
 														date: new Date(
 															attempt.completed_at
 														).toLocaleDateString(),
 													})}
 												</span>
-											)}
+											) : null}
 										</div>
 									</div>
-								</CardContent>
-							</Card>
-						);
-					})}
-				</div>
+								</article>
+							);
+						})}
+					</div>
+				</Panel>
 			)}
-		</div>
+		</PageShell>
 	);
 }

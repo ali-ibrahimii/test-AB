@@ -1,5 +1,6 @@
 "use client";
 
+import { Compass } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
 import type { CourseMeta } from "@/components/blocks/course";
@@ -16,6 +17,7 @@ import {
 	sortToValue,
 	valueToSort,
 } from "@/components/blocks/course/course-sort-select";
+import { PageHeader, PageShell } from "@/components/blocks/dashboard-ui";
 import { useQueryFilters } from "@/hooks/filter/filter.hooks";
 import { defaultQueryFn } from "@/hooks/filter/query-state-mapping";
 import type { QueryFn } from "@/hooks/filter/types";
@@ -70,16 +72,14 @@ export default function AllCoursesPage() {
 	const sortValue = sortToValue(coursesQuery.state.sort);
 
 	return (
-		<div className="space-y-6 p-6">
-			{/* Page header */}
-			<div>
-				<h1 className="text-xl font-bold">{t("allCourses")}</h1>
-				{total != null && (
-					<p className="mt-0.5 text-sm text-muted-foreground">
-						{t("courseCount", { count: total })}
-					</p>
-				)}
-			</div>
+		<PageShell>
+			<PageHeader
+				icon={Compass}
+				title={t("allCourses")}
+				description={
+					total != null ? t("courseCount", { count: total }) : undefined
+				}
+			/>
 
 			{/* Search + filters + sort */}
 			<div className="flex flex-col gap-3 sm:flex-row sm:items-start">
@@ -140,6 +140,6 @@ export default function AllCoursesPage() {
 				total={total}
 				onPageChange={(p) => coursesQuery.setPagination({ page: p })}
 			/>
-		</div>
+		</PageShell>
 	);
 }

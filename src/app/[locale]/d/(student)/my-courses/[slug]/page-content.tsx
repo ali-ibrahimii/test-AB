@@ -1,7 +1,7 @@
 "use client";
 
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowLeft, CheckCircle2, ChevronRight, Trophy } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Trophy } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useQueryState } from "nuqs";
 import * as React from "react";
@@ -259,6 +259,13 @@ export default function CourseLearningContent({
 	}
 
 	const progress = Math.round(data.enrollment.progress_percentage ?? 0);
+	const totalLessons = orderedLessonIds.length;
+	const completedLessons = (data.modules ?? []).reduce(
+		(sum, module) =>
+			sum +
+			module.lessons.filter((l) => l.lesson_progress?.is_completed).length,
+		0
+	);
 	const moduleTitle = readableModuleTitle(activeModule?.title) ?? null;
 	const lessonHasQuiz = Boolean(activeLesson.has_quiz) || hasQuizInBlocks;
 	const requiresQuizPass = lessonHasQuiz && activeLesson.quiz_passed !== true;
@@ -270,12 +277,12 @@ export default function CourseLearningContent({
 			{/* ── Main column ─────────────────────────────────────────────────── */}
 			<div className="flex min-w-0 flex-1 flex-col">
 				{/* Toolbar */}
-				<div className="flex h-12 shrink-0 items-center gap-2 border-b border-border/70 bg-background px-3 md:px-5">
+				<div className="flex h-14 shrink-0 items-center gap-2 border-b border-border/70 bg-card/70 px-3 backdrop-blur md:px-5">
 					<Button
 						asChild
 						variant="ghost"
 						size="sm"
-						className="-ms-1 h-8 shrink-0 gap-1 rounded-xl px-2 text-xs font-bold text-muted-foreground hover:text-foreground"
+						className="-ms-1 h-8 shrink-0 gap-1.5 rounded-xl px-2 text-[11px] font-bold text-muted-foreground hover:bg-muted hover:text-foreground"
 					>
 						<Link href={routes.d.myCourses.page()}>
 							<ArrowLeft className="size-4 rtl:rotate-180" />
@@ -283,24 +290,23 @@ export default function CourseLearningContent({
 						</Link>
 					</Button>
 
-					<ChevronRight className="hidden size-3.5 shrink-0 text-muted-foreground/60 rtl:rotate-180 sm:block" />
+					<span className="hidden h-5 w-px shrink-0 bg-border sm:block" />
 
-					<div className="flex min-w-0 flex-1 items-center gap-1.5">
-						<p className="truncate text-[13px] font-bold md:text-sm">
+					<div className="flex min-w-0 flex-1 flex-col justify-center leading-tight">
+						<p className="truncate text-[13px] font-extrabold md:text-sm">
 							{data.title}
 						</p>
-						{moduleTitle && (
-							<>
-								<ChevronRight className="hidden size-3.5 shrink-0 text-muted-foreground/60 rtl:rotate-180 md:block" />
-								<p className="hidden min-w-0 truncate text-xs text-muted-foreground md:block">
-									{moduleTitle}
-								</p>
-							</>
-						)}
+						<p className="truncate text-[11px] text-muted-foreground">
+							{moduleTitle ??
+								tLearn("lessonsProgress", {
+									done: completedLessons,
+									total: totalLessons,
+								})}
+						</p>
 					</div>
 
-					{/* Course progress pill */}
-					<div className="hidden shrink-0 items-center gap-2 rounded-full border border-border/70 bg-muted/40 px-2.5 py-1 sm:flex">
+					{/* Course progress */}
+					<div className="hidden shrink-0 items-center gap-2 rounded-full border border-border/70 bg-background px-2.5 py-1 sm:flex">
 						<span className="h-1.5 w-16 overflow-hidden rounded-full bg-border">
 							<span
 								className="block h-full rounded-full bg-primary transition-[width] duration-500"
@@ -309,6 +315,12 @@ export default function CourseLearningContent({
 						</span>
 						<span className="text-[10px] font-black tabular-nums">
 							{progress}%
+						</span>
+						<span className="hidden text-[10px] font-semibold tabular-nums text-muted-foreground md:inline">
+							{tLearn("lessonsProgress", {
+								done: completedLessons,
+								total: totalLessons,
+							})}
 						</span>
 					</div>
 

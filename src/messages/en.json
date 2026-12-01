@@ -3336,6 +3336,7 @@
 				"creditBalance": "Credit balance"
 			},
 			"continueLearning": "Continue Learning",
+			"progress": "Course progress",
 			"resume": "Resume",
 			"noActiveCourse": "No course in progress",
 			"noActiveCourseSubtitle": "Enroll in a course to start learning.",
