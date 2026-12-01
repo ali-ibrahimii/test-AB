@@ -204,7 +204,7 @@ export default async function QuizDetailPage({
 							<ClipboardList className="size-6" />
 						</div>
 						<div className="min-w-0 flex-1">
-							<h1 className="text-2xl font-bold tracking-tight text-slate-900 leading-tight">
+							<h1 className="text-2xl font-black tracking-tight text-foreground leading-tight">
 								{quiz.title}
 							</h1>
 							{quiz.description && (
@@ -248,7 +248,7 @@ export default async function QuizDetailPage({
 						{quiz.is_free ? (
 							<Badge
 								variant="outline"
-								className="gap-1 font-normal border-emerald-200 text-emerald-700"
+								className="gap-1 font-normal border-emerald-200 text-primary"
 							>
 								{t("free")}
 							</Badge>

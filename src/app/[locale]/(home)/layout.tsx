@@ -14,7 +14,7 @@ export default async function HomeLayout({
 	setRequestLocale(locale);
 
 	return (
-		<div className="relative min-h-screen bg-slate-50/50 dark:bg-[#141b2c] flex flex-col">
+		<div className="site-theme relative flex min-h-screen flex-col bg-background text-foreground">
 			<PublicNavbar />
 			<main className="flex-1 w-full">{children}</main>
 			<PublicFooter />

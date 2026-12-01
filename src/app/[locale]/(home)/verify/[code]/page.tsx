@@ -88,13 +88,13 @@ export default async function VerifyCertificatePage({
 							{certificate.is_revoked ? (
 								<ShieldX className="size-6 shrink-0 text-destructive" />
 							) : (
-								<CheckCircle2 className="size-6 shrink-0 text-emerald-600 dark:text-emerald-400" />
+								<CheckCircle2 className="size-6 shrink-0 text-primary dark:text-emerald-400" />
 							)}
 							<CardTitle
 								className={
 									certificate.is_revoked
 										? "text-destructive"
-										: "text-emerald-700 dark:text-emerald-400"
+										: "text-primary dark:text-emerald-400"
 								}
 							>
 								{certificate.is_revoked ? t("revokedTitle") : t("validTitle")}

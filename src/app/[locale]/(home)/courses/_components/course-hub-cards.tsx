@@ -35,11 +35,8 @@ export function HubTechCourseCard({ item }: { item: HubCourseItem }) {
 					: t("levelAll");
 
 	return (
-		<Link
-			href={item.href}
-			className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/75 bg-card transition-all duration-300 hover:-translate-y-0.5 hover:border-primary/45 hover:shadow-lg"
-		>
-			<div className="relative aspect-[16/9] w-full overflow-hidden bg-muted">
+		<Link href={item.href} className="studio-card group overflow-hidden p-1.5">
+			<div className="studio-mat relative aspect-[16/9] w-full">
 				<CoverFillImage
 					src={resolveEntityCardImage({
 						customSrc: item.imageSrc,
@@ -57,8 +54,10 @@ export function HubTechCourseCard({ item }: { item: HubCourseItem }) {
 				/>
 				<span
 					className={cn(
-						"absolute top-2.5 start-2.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm",
-						item.isFree ? "bg-emerald-600/95" : "bg-primary/95"
+						"absolute top-2 start-2 rounded-full px-2 py-0.5 text-[10px] font-black shadow-sm",
+						item.isFree
+							? "bg-[#e7a93c] text-[#2b1d05]"
+							: "bg-primary text-primary-foreground"
 					)}
 				>
 					{item.isFree
@@ -67,7 +66,7 @@ export function HubTechCourseCard({ item }: { item: HubCourseItem }) {
 				</span>
 				<span className="absolute top-2.5 end-2.5 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-md tabular-nums">
 					<Star
-						className="size-3 fill-amber-400 text-amber-400"
+						className="size-3 fill-[#e7a93c] text-[#e7a93c]"
 						aria-hidden="true"
 					/>
 					{item.rating.toFixed(1)}
@@ -77,7 +76,7 @@ export function HubTechCourseCard({ item }: { item: HubCourseItem }) {
 			<div className="flex flex-1 flex-col gap-2.5 p-4">
 				<div className="flex items-center justify-between gap-2 text-[11px]">
 					<span className="inline-flex items-center gap-1 font-semibold text-primary">
-						<Code2 className="size-3.5" aria-hidden="true" />
+						<Code2 className="size-3" aria-hidden="true" />
 						{item.categoryLabel}
 					</span>
 					<span className="rounded-md bg-muted px-2 py-0.5 font-medium text-muted-foreground">
@@ -105,7 +104,7 @@ export function HubTechCourseCard({ item }: { item: HubCourseItem }) {
 					))}
 				</div>
 
-				<div className="mt-auto space-y-2 border-t border-border/60 pt-2.5 text-[11px] text-muted-foreground">
+				<div className="mt-auto space-y-2 border-t border-dashed border-border/80 pt-2.5 text-[10.5px] text-muted-foreground">
 					<div className="flex items-center justify-between gap-2">
 						<span className="truncate font-medium text-foreground/85">
 							{item.instructorName}
@@ -138,11 +137,8 @@ export function HubSkillCourseCard({ item }: { item: HubCourseItem }) {
 	const t = useTranslations("schoolHub");
 
 	return (
-		<Link
-			href={item.href}
-			className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border/75 bg-card transition-all duration-300 hover:-translate-y-0.5 hover:border-emerald-500/45 hover:shadow-lg"
-		>
-			<div className="relative aspect-[16/10] w-full overflow-hidden bg-muted">
+		<Link href={item.href} className="studio-card group overflow-hidden p-1.5">
+			<div className="studio-mat relative aspect-[16/10] w-full">
 				<CoverFillImage
 					src={resolveEntityCardImage({
 						customSrc: item.imageSrc,
@@ -158,29 +154,29 @@ export function HubSkillCourseCard({ item }: { item: HubCourseItem }) {
 					aria-hidden="true"
 					className="pointer-events-none absolute inset-x-0 top-0 h-14 bg-gradient-to-b from-black/50 to-transparent"
 				/>
-				<span className="absolute top-2.5 start-2.5 rounded-full bg-emerald-600/95 px-2.5 py-0.5 text-[11px] font-semibold text-white shadow-sm">
+				<span className="absolute top-2 start-2 rounded-full bg-[#e7a93c] px-2 py-0.5 text-[10px] font-black text-[#2b1d05] shadow-sm">
 					{item.isFree
 						? t("freeTag")
 						: t("creditsTag", { credits: item.priceCredits })}
 				</span>
-				<span className="absolute top-2.5 end-2.5 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-0.5 text-[11px] font-semibold text-white backdrop-blur-md tabular-nums">
+				<span className="absolute top-2 end-2 inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/45 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md tabular-nums">
 					<Star
-						className="size-3 fill-amber-400 text-amber-400"
+						className="size-2.5 fill-[#e7a93c] text-[#e7a93c]"
 						aria-hidden="true"
 					/>
 					{item.rating.toFixed(1)}
 				</span>
 			</div>
 
-			<div className="flex flex-1 flex-col gap-2.5 p-4">
+			<div className="flex flex-1 flex-col gap-2.5 px-2.5 pt-3 pb-2">
 				<div className="flex items-center justify-between gap-2 text-[11px]">
-					<span className="font-semibold text-emerald-700 dark:text-emerald-400">
+					<span className="font-semibold text-primary">
 						{item.categoryLabel}
 					</span>
 					<span className="text-muted-foreground">{item.subLabel}</span>
 				</div>
 
-				<h3 className="line-clamp-2 text-[15px] font-bold leading-snug tracking-tight text-foreground transition-colors group-hover:text-emerald-700 dark:group-hover:text-emerald-400">
+				<h3 className="line-clamp-2 text-[15px] font-bold leading-snug tracking-tight text-foreground transition-colors group-hover:text-primary dark:group-hover:text-primary">
 					{item.title}
 				</h3>
 
@@ -190,19 +186,16 @@ export function HubSkillCourseCard({ item }: { item: HubCourseItem }) {
 
 				<div className="flex flex-wrap gap-1 pt-0.5">
 					{item.tags.map((tag) => (
-						<span
-							key={tag}
-							className="rounded-full bg-emerald-500/8 px-2.5 py-0.5 text-[10.5px] font-medium text-emerald-800 dark:text-emerald-300"
-						>
+						<span key={tag} className="studio-chip">
 							{tag}
 						</span>
 					))}
 				</div>
 
-				<div className="mt-auto flex items-center justify-between gap-2 border-t border-border/60 pt-2.5 text-[11px] text-muted-foreground">
+				<div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed border-border/80 pt-2.5 text-[10.5px] text-muted-foreground">
 					<span className="inline-flex min-w-0 items-center gap-1 truncate font-medium text-foreground/85">
 						<GraduationCap
-							className="size-3.5 shrink-0 text-emerald-600"
+							className="size-3.5 shrink-0 text-primary"
 							aria-hidden="true"
 						/>
 						<span className="truncate">{item.instructorName}</span>

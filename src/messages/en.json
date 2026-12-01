@@ -1285,7 +1285,10 @@
 			"instructorSignup": "Instructor signup",
 			"schoolSignup": "School signup",
 			"privacy": "Privacy Policy",
-			"terms": "Terms of Use"
+			"terms": "Terms of Use",
+			"tagline": "Offline-first learning for every student in Afghanistan — from school to Kankor.",
+			"collaborate": "Work with us",
+			"legal": "Legal"
 		},
 		"coursesMenu": {
 			"eyebrow": "Find your next course",
@@ -2635,7 +2638,6 @@
 					"id": "besmillah-ibrhimi",
 					"name": "Besmillah Ibrhimi",
 					"role": "CEO & Founder",
-					"imageUrl": "/team-ali.png",
 					"email": "besmillah@abzarkonkur.com",
 					"phone": "+93 700 123 456",
 					"location": "Kabul, Afghanistan",
@@ -2660,7 +2662,6 @@
 					"id": "fatema-ahmadi",
 					"name": "Fatema Ahmadi",
 					"role": "CTO",
-					"imageUrl": "/team-nilo.png",
 					"email": "fatema@abzarkonkur.com",
 					"phone": "+93 700 123 456",
 					"shortBio": "Fatema leads our engineering team and architects scalable systems for millions of learners.",
@@ -2684,7 +2685,6 @@
 					"id": "nadia-rahimi",
 					"name": "Nadia Rahimi",
 					"role": "Product Lead",
-					"imageUrl": "/team-sara.jpg",
 					"email": "nadia@abzarkankor.com",
 					"phone": "+93 700 123 456",
 					"shortBio": "Nadia combines creativity with user research to build simple, delightful learning experiences.",
@@ -4511,6 +4511,10 @@
 		"decks": {
 			"badge": "Smart flashcards",
 			"chips": ["Active recall", "Quick review", "Remember more"]
+		},
+		"quizzes": {
+			"badge": "Practice exams",
+			"chips": ["Kankor prep", "Timed practice", "Instant feedback"]
 		},
 		"libraries": {
 			"badge": "Your study library",

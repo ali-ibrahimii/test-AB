@@ -15,10 +15,10 @@ type StoryItem = {
 const icons = [Flag, Rocket, Users2, Sparkles] as const;
 
 const tones = [
-	"bg-[#eee8ff] text-[#6b4dd7] dark:bg-violet-400/15 dark:text-violet-200",
-	"bg-[#e1f6ec] text-[#258263] dark:bg-emerald-400/15 dark:text-emerald-200",
-	"bg-[#e6f1ff] text-[#3a79c2] dark:bg-sky-400/15 dark:text-sky-200",
-	"bg-[#ffeddf] text-[#c87949] dark:bg-amber-400/15 dark:text-amber-200",
+	"bg-[#e6f0ec] text-[#0f5f55] dark:bg-violet-400/15 dark:text-violet-200",
+	"bg-[#e8f0ea] text-[#258263] dark:bg-emerald-400/15 dark:text-emerald-200",
+	"bg-[#e9eff2] text-[#3a79c2] dark:bg-sky-400/15 dark:text-sky-200",
+	"bg-[#fbeee0] text-[#c87949] dark:bg-amber-400/15 dark:text-amber-200",
 ] as const;
 
 export function AboutStorySection() {

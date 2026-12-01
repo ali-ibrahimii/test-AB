@@ -6,9 +6,9 @@ import {
 	GraduationCap,
 	Sparkles,
 } from "lucide-react";
-import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
+import { CoverFillImage } from "@/components/blocks/course/cover-image";
 import { resolveEntityCardImage } from "@/components/blocks/shared/card-images";
 import { Link } from "@/i18n/navigation";
 import { isRtl } from "@/i18n/routing";
@@ -35,14 +35,19 @@ export function FeaturedCoursesCarousel({
 	const next = () => setActiveIndex((index) => (index + 1) % courses.length);
 
 	return (
-		<div className="mx-auto w-full max-w-[440px]">
-			<article className="overflow-hidden rounded-[22px] bg-card shadow-[0_28px_60px_-30px_rgba(4,10,25,.55)] ring-1 ring-white/10">
+		<div className="relative mx-auto w-full max-w-[420px] pb-1">
+			<span
+				aria-hidden="true"
+				className="studio-tape -top-3.5 start-1/2 z-10 -translate-x-1/2 -rotate-[2deg] rounded-[2px]"
+			/>
+
+			<article className="studio-card rotate-[0.8deg] overflow-hidden p-1.5 pb-0">
 				<Link
 					href={course.href}
 					aria-label={t("openFeaturedCourse", { title: course.title })}
-					className="group relative block aspect-[16/10] overflow-hidden bg-slate-200"
+					className="studio-mat group relative block aspect-[16/10]"
 				>
-					<Image
+					<CoverFillImage
 						src={resolveEntityCardImage({
 							customSrc: course.imageSrc,
 							text: `${course.categoryLabel} ${course.title}`,
@@ -50,7 +55,6 @@ export function FeaturedCoursesCarousel({
 							seed: course.id,
 						})}
 						alt={course.title}
-						fill
 						priority
 						sizes="(max-width: 1024px) 100vw, 500px"
 						className="object-cover transition-transform duration-500 group-hover:scale-[1.04]"
@@ -78,7 +82,7 @@ export function FeaturedCoursesCarousel({
 					</div>
 				</Link>
 
-				<div className="space-y-3 p-4">
+				<div className="space-y-3 px-2.5 pt-3 pb-2">
 					<p className="line-clamp-2 text-xs leading-relaxed text-muted-foreground sm:text-sm">
 						{course.subtitle}
 					</p>
@@ -99,7 +103,7 @@ export function FeaturedCoursesCarousel({
 
 					<Link
 						href={course.href}
-						className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#b7f486] px-4 py-2 text-xs font-black text-[#17233a] transition hover:bg-[#c9f8a2]"
+						className="inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl bg-[#e7a93c] px-4 py-2 text-xs font-black text-[#2b1d05] transition hover:bg-[#f0bd6a]"
 					>
 						{t("startCourseBtn")}
 						<NextIcon className="size-4" aria-hidden="true" />
@@ -113,7 +117,7 @@ export function FeaturedCoursesCarousel({
 						type="button"
 						onClick={previous}
 						aria-label={t("previousFeaturedCourse")}
-						className="inline-flex size-7 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/75 backdrop-blur transition hover:bg-white/20 hover:text-white"
+						className="inline-flex size-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition hover:bg-muted hover:text-foreground"
 					>
 						<PreviousIcon className="size-3.5" aria-hidden="true" />
 					</button>
@@ -133,8 +137,8 @@ export function FeaturedCoursesCarousel({
 								className={cn(
 									"h-1.5 rounded-full transition-all",
 									index === activeIndex
-										? "w-5 bg-[#b7f486]"
-										: "w-1.5 bg-white/30 hover:bg-white/60"
+										? "w-5 bg-[#e7a93c]"
+										: "w-1.5 bg-border hover:bg-muted-foreground/40"
 								)}
 							/>
 						))}
@@ -144,7 +148,7 @@ export function FeaturedCoursesCarousel({
 						type="button"
 						onClick={next}
 						aria-label={t("nextFeaturedCourse")}
-						className="inline-flex size-7 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/75 backdrop-blur transition hover:bg-white/20 hover:text-white"
+						className="inline-flex size-7 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition hover:bg-muted hover:text-foreground"
 					>
 						<NextIcon className="size-3.5" aria-hidden="true" />
 					</button>

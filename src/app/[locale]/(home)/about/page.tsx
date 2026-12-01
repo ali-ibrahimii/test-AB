@@ -46,13 +46,11 @@ export async function generateMetadata({
 			siteName: t("title"),
 			locale,
 			type: "website" as const,
-			images: [{ url: `${baseUrl}/og-image.png` }],
 		},
 		twitter: {
 			card: "summary_large_image" as const,
 			title: t("title"),
 			description: t("description"),
-			images: [`${baseUrl}/og-image.png`],
 		},
 	};
 }
@@ -125,7 +123,7 @@ export default async function AboutUsPage({
 			<AboutAudienceSection />
 			<AboutValuesSection />
 			<AboutFaqSection />
-			<AboutVideoSection videoId="2REnqD3JLtQ" thumbnailUrl="/og-image.png" />
+			<AboutVideoSection videoId="2REnqD3JLtQ" />
 			<AboutTeamSection />
 			<AboutContactSection />
 			<AboutDownloadSection />

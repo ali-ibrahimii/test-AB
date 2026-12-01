@@ -224,14 +224,14 @@ export default async function DeckDetailPage({
 				<BookmarkButton itemType="deck" itemId={deck.id} />
 			</div>
 
-			<Card className="border-slate-200/80 shadow-md bg-white">
+			<Card className="border-border/80 bg-card shadow-md">
 				<CardContent className="flex flex-col gap-6 p-6">
 					<div className="flex items-start gap-3">
 						<div className="flex size-12 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
 							<Layers className="size-6" />
 						</div>
 						<div className="min-w-0 flex-1">
-							<h1 className="text-2xl font-bold tracking-tight text-slate-900 leading-tight">
+							<h1 className="text-2xl font-black tracking-tight text-foreground leading-tight">
 								{deck.name}
 							</h1>
 							{deck.average_rating != null && deck.average_rating > 0 && (
@@ -248,7 +248,7 @@ export default async function DeckDetailPage({
 								</div>
 							)}
 							{deck.description && (
-								<p className="mt-2 text-sm leading-relaxed text-slate-600">
+								<p className="mt-2 text-sm leading-relaxed text-muted-foreground">
 									{deck.description}
 								</p>
 							)}
@@ -266,7 +266,7 @@ export default async function DeckDetailPage({
 						{deck.is_free ? (
 							<Badge
 								variant="outline"
-								className="gap-1 font-normal border-emerald-200 text-emerald-700"
+								className="gap-1 font-normal border-emerald-200 text-primary"
 							>
 								<Sparkles className="size-3" />
 								{t("free")}

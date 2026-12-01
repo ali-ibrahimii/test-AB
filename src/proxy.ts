@@ -1,4 +1,4 @@
-import { NextRequest } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import createIntlMiddleware from "next-intl/middleware";
 import { routing } from "@/i18n/routing";
 import { updateSession } from "@/lib/supabase/middleware";
@@ -10,6 +10,19 @@ import { updateSession } from "@/lib/supabase/middleware";
 //   • Injecting the locale into RSC via request headers
 const handleI18n = createIntlMiddleware(routing);
 export async function proxy(request: NextRequest) {
+	const pathname = request.nextUrl.pathname;
+
+	// Root has no route of its own, so send it to the visitor's locale with an
+	// explicit absolute redirect. Relying on next-intl's relative redirect here
+	// breaks on Cloudflare Workers, where the location never becomes a real
+	// redirect and the root URL answers 404 instead of landing on /fa.
+	if (pathname === "/") {
+		const cookieLocale = request.cookies.get("NEXT_LOCALE")?.value;
+		const locale =
+			routing.locales.find((l) => l === cookieLocale) ?? routing.defaultLocale;
+		return NextResponse.redirect(new URL(`/${locale}`, request.url));
+	}
+
 	const { supabaseResponse, user } = await updateSession(request);
 	// API routes must never have a locale prefix — skip i18n middleware entirely.
 	if (request.nextUrl.pathname.startsWith("/api")) {

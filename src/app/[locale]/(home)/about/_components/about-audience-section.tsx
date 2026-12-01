@@ -31,7 +31,7 @@ const roles: {
 		signupType: "student",
 		icon: GraduationCap,
 		accent:
-			"bg-[#eee8ff] text-[#6b4dd7] dark:bg-violet-400/15 dark:text-violet-200",
+			"bg-[#e6f0ec] text-[#0f5f55] dark:bg-violet-400/15 dark:text-violet-200",
 		ring: "group-hover:ring-violet-300/60 dark:group-hover:ring-violet-400/40",
 	},
 	{
@@ -39,14 +39,14 @@ const roles: {
 		signupType: "instructor",
 		icon: BookOpen,
 		accent:
-			"bg-[#e1f6ec] text-[#258263] dark:bg-emerald-400/15 dark:text-emerald-200",
+			"bg-[#e8f0ea] text-[#258263] dark:bg-emerald-400/15 dark:text-emerald-200",
 		ring: "group-hover:ring-emerald-300/60 dark:group-hover:ring-emerald-400/40",
 	},
 	{
 		key: "schools",
 		signupType: "school",
 		icon: School,
-		accent: "bg-[#e6f1ff] text-[#3a79c2] dark:bg-sky-400/15 dark:text-sky-200",
+		accent: "bg-[#e9eff2] text-[#3a79c2] dark:bg-sky-400/15 dark:text-sky-200",
 		ring: "group-hover:ring-sky-300/60 dark:group-hover:ring-sky-400/40",
 	},
 ];
@@ -119,7 +119,7 @@ export function AboutAudienceSection() {
 									key={point}
 									className="flex items-start gap-2 text-[11px] font-semibold text-foreground/80"
 								>
-									<span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-emerald-500/12 text-emerald-600 dark:text-emerald-300">
+									<span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary dark:text-emerald-300">
 										<Check className="size-2.5" strokeWidth={3.5} />
 									</span>
 

@@ -34,11 +34,11 @@ export type SchoolMegaMenuItem = {
 const ITEM_META = {
 	courses: {
 		icon: GraduationCap,
-		tint: "bg-violet-500/12 text-violet-600 dark:text-violet-300",
+		tint: "bg-violet-500/12 text-[#0f5f55] dark:text-violet-300",
 	},
 	schoolBooks: {
 		icon: BookOpen,
-		tint: "bg-blue-500/12 text-blue-600 dark:text-blue-300",
+		tint: "bg-blue-500/12 text-[#3f6b8c] dark:text-blue-300",
 	},
 	library: {
 		icon: Library,
@@ -46,11 +46,11 @@ const ITEM_META = {
 	},
 	kankorForms: {
 		icon: ClipboardList,
-		tint: "bg-amber-500/12 text-amber-600 dark:text-amber-300",
+		tint: "bg-amber-500/12 text-amber-600 dark:text-[#f0bd6a]",
 	},
 	flashcards: {
 		icon: Layers,
-		tint: "bg-emerald-500/12 text-emerald-600 dark:text-emerald-300",
+		tint: "bg-primary/10 text-primary dark:text-emerald-300",
 	},
 	roadmap: {
 		icon: Compass,

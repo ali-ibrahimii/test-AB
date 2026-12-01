@@ -54,7 +54,7 @@ export function buildEntityMetadata({
 	}
 	languages["x-default"] = `/fa${path}`; // Dari/Persian (fa) is the default locale
 
-	const imageSrc = coverImage || "/og-image.png";
+	const images = coverImage ? [{ url: coverImage, alt: title }] : undefined;
 
 	return {
 		title,
@@ -70,18 +70,13 @@ export function buildEntityMetadata({
 			type: "article",
 			url: canonical,
 			locale: ogLocale,
-			images: [
-				{
-					url: imageSrc,
-					alt: title,
-				},
-			],
+			...(images ? { images } : {}),
 		},
 		twitter: {
 			card: "summary_large_image",
 			title,
 			description,
-			images: [imageSrc],
+			...(coverImage ? { images: [coverImage] } : {}),
 		},
 		robots: {
 			index: true,

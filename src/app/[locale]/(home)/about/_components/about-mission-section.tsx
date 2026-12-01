@@ -64,7 +64,7 @@ export function AboutMissionSection() {
 								className="flex items-start gap-3"
 								variants={aboutMotion.item}
 							>
-								<div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-emerald-600 shadow-sm shadow-emerald-100/80">
+								<div className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-emerald-100 text-primary shadow-sm shadow-emerald-100/80">
 									<CheckCircle2 className="h-4 w-4" />
 								</div>
 								<span className="text-sm font-medium leading-7 text-foreground/80">

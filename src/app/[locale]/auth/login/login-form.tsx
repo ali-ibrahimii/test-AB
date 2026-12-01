@@ -6,15 +6,9 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import z from "zod";
+import { AuthPromoPanel } from "@/app/[locale]/auth/_components/auth-promo-panel";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
 import {
 	Field,
 	FieldDescription,
@@ -108,121 +102,147 @@ export function LoginForm({
 	}
 
 	return (
-		<div className={cn("flex flex-col gap-6", className)} {...props}>
-			<Card>
-				<CardHeader className="text-center">
-					<CardTitle className="text-xl">{t("loginPage.title")}</CardTitle>
-					<CardDescription>{t("loginPage.subtitle")}</CardDescription>
-				</CardHeader>
-				<CardContent>
-					<form.AppForm>
-						<form
-							onSubmit={(e) => {
-								e.preventDefault();
-								e.stopPropagation();
-								form.handleSubmit();
-							}}
-						>
-							<FieldGroup>
-								<Field>
-									<Button
-										variant="outline"
-										type="button"
-										className="w-full"
-										onClick={handleGoogleSignIn}
-										disabled={googleLoading}
-									>
-										<svg
-											xmlns="http://www.w3.org/2000/svg"
-											viewBox="0 0 24 24"
-											className="size-4"
+		<div className={cn("mx-auto w-full max-w-5xl", className)} {...props}>
+			<section className="auth-spread grid md:grid-cols-[1.04fr_0.96fr]">
+				<div className="auth-sheet p-5 sm:p-8 lg:p-10">
+					<div className="mx-auto flex w-full max-w-sm flex-col">
+						<div className="studio-rule mb-6" />
+						<header className="mb-6">
+							<span className="studio-stamp">{t("login")}</span>
+							<h1 className="auth-title mt-4 text-foreground">
+								{t("loginPage.title")}
+							</h1>
+							<p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+								{t("loginPage.subtitle")}
+							</p>
+						</header>
+
+						<form.AppForm>
+							<form
+								onSubmit={(e) => {
+									e.preventDefault();
+									e.stopPropagation();
+									form.handleSubmit();
+								}}
+							>
+								<FieldGroup>
+									<Field>
+										<Button
+											variant="outline"
+											type="button"
+											className="min-h-11 w-full rounded-xl"
+											onClick={handleGoogleSignIn}
+											disabled={googleLoading}
 										>
-											<path
-												d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"
-												fill="currentColor"
+											<svg
+												xmlns="http://www.w3.org/2000/svg"
+												viewBox="0 0 24 24"
+												className="size-4"
+											>
+												<path
+													d="M12.48 10.92v3.28h7.84c-.24 1.84-.853 3.187-1.787 4.133-1.147 1.147-2.933 2.4-6.053 2.4-4.827 0-8.6-3.893-8.6-8.72s3.773-8.72 8.6-8.72c2.6 0 4.507 1.027 5.907 2.347l2.307-2.307C18.747 1.44 16.133 0 12.48 0 5.867 0 .307 5.387.307 12s5.56 12 12.173 12c3.573 0 6.267-1.173 8.373-3.36 2.16-2.16 2.84-5.213 2.84-7.667 0-.76-.053-1.467-.173-2.053H12.48z"
+													fill="currentColor"
+												/>
+											</svg>
+											{t("loginPage.googleButton")}
+										</Button>
+									</Field>
+
+									<FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
+										{t("common.orDivider")}
+									</FieldSeparator>
+
+									<form.AppField
+										name="email"
+										validators={{
+											onBlur: z.email(t("validation.invalidEmail")),
+										}}
+									>
+										{(field) => (
+											<field.TextField
+												label={t("common.emailLabel")}
+												placeholder={t("common.emailPlaceholder")}
+												type="email"
+												autoComplete="email"
 											/>
-										</svg>
-										{t("loginPage.googleButton")}
-									</Button>
-								</Field>
+										)}
+									</form.AppField>
 
-								<FieldSeparator className="*:data-[slot=field-separator-content]:bg-card">
-									{t("common.orDivider")}
-								</FieldSeparator>
-
-								<form.AppField
-									name="email"
-									validators={{ onBlur: z.email(t("validation.invalidEmail")) }}
-								>
-									{(field) => (
-										<field.TextField
-											label={t("common.emailLabel")}
-											placeholder={t("common.emailPlaceholder")}
-											type="email"
-											autoComplete="email"
-										/>
-									)}
-								</form.AppField>
-
-								<form.AppField
-									name="password"
-									validators={{
-										onBlur: z.string().min(1, t("validation.required")),
-									}}
-								>
-									{(field) => (
-										<field.PasswordField
-											label={t("common.passwordLabel")}
-											autoComplete="current-password"
-											renderLable={({ label }) => (
-												<div className="w-full flex justify-between items-center">
-													<FieldLabel htmlFor={field.name}>{label}</FieldLabel>
-													<div className="">
+									<form.AppField
+										name="password"
+										validators={{
+											onBlur: z.string().min(1, t("validation.required")),
+										}}
+									>
+										{(field) => (
+											<field.PasswordField
+												label={t("common.passwordLabel")}
+												autoComplete="current-password"
+												renderLable={({ label }) => (
+													<div className="flex w-full items-center justify-between gap-2">
+														<FieldLabel htmlFor={field.name}>
+															{label}
+														</FieldLabel>
 														<Link
 															href={routes.auth.forgotPassword.page(
 																email ? { email } : undefined
 															)}
-															className="text-sm underline-offset-4 hover:underline"
+															className="text-xs font-semibold text-primary underline-offset-4 hover:underline"
 														>
 															{t("loginPage.forgotPassword")}
 														</Link>
 													</div>
-												</div>
-											)}
-										/>
+												)}
+											/>
+										)}
+									</form.AppField>
+
+									{serverError && (
+										<Alert variant="destructive">
+											<AlertDescription>{serverError}</AlertDescription>
+										</Alert>
 									)}
-								</form.AppField>
 
-								{serverError && (
-									<Alert variant="destructive">
-										<AlertDescription>{serverError}</AlertDescription>
-									</Alert>
-								)}
+									<Field>
+										<form.SubmitButton className="button-primary min-h-12 w-full rounded-xl text-sm font-bold">
+											{t("loginPage.submit")}
+										</form.SubmitButton>
+										<FieldDescription className="text-center">
+											{t("header.login.prompt")}{" "}
+											<Link
+												href={routes.auth.signup.page()}
+												className="font-semibold text-primary underline-offset-4 hover:underline"
+											>
+												{t("header.login.linkText")}
+											</Link>
+										</FieldDescription>
+									</Field>
+								</FieldGroup>
+							</form>
+						</form.AppForm>
+					</div>
+				</div>
 
-								<Field>
-									<form.SubmitButton className="w-full">
-										{t("loginPage.submit")}
-									</form.SubmitButton>
-									<FieldDescription className="text-center">
-										{t("header.login.prompt")}{" "}
-										<Link href={routes.auth.signup.page()}>
-											{t("header.login.linkText")}
-										</Link>
-									</FieldDescription>
-								</Field>
-							</FieldGroup>
-						</form>
-					</form.AppForm>
-				</CardContent>
-			</Card>
+				<AuthPromoPanel className="hidden md:flex" />
+			</section>
 
-			<FieldDescription className="px-6 text-center">
+			<FieldDescription className="mt-4 px-4 text-center text-xs leading-relaxed">
 				{t.rich("footer.agreeToTerms", {
 					termsLink: (chunks) => (
-						<Link href={routes.termsOfUse.page()}>{chunks}</Link>
+						<Link
+							href={routes.termsOfUse.page()}
+							className="underline underline-offset-4"
+						>
+							{chunks}
+						</Link>
 					),
 					privacyLink: (chunks) => (
-						<Link href={routes.privacyPolicy.page()}>{chunks}</Link>
+						<Link
+							href={routes.privacyPolicy.page()}
+							className="underline underline-offset-4"
+						>
+							{chunks}
+						</Link>
 					),
 				})}
 			</FieldDescription>

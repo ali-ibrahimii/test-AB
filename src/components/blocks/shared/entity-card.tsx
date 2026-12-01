@@ -60,12 +60,7 @@ export function EntityCardShell({
 	children: ReactNode;
 }) {
 	return (
-		<article
-			className={cn(
-				"group soft-card card-hover flex h-full flex-col overflow-hidden",
-				className
-			)}
-		>
+		<article className={cn("studio-card group", className)}>
 			<Link href={href} className="flex flex-1 flex-col">
 				{children}
 			</Link>
@@ -108,7 +103,7 @@ export function EntityCardArt({
 	return (
 		<div
 			className={cn(
-				"relative h-36 w-full shrink-0 overflow-hidden bg-gradient-to-br",
+				"studio-mat relative m-1.5 mb-0 h-40 shrink-0 bg-gradient-to-br",
 				artTones[tone]
 			)}
 		>
@@ -146,14 +141,14 @@ export function EntityCardBody({
 	badges?: ReactNode;
 }) {
 	return (
-		<div className="flex flex-1 flex-col gap-1.5 p-4">
+		<div className="flex flex-1 flex-col gap-1.5 p-4 pt-3.5">
 			{eyebrow && (
 				<span className="text-[11px] font-bold tracking-wide text-primary">
 					{eyebrow}
 				</span>
 			)}
 
-			<h3 className="line-clamp-2 text-[14.5px] font-extrabold leading-snug text-foreground transition-colors group-hover:text-primary">
+			<h3 className="line-clamp-2 text-[14px] font-extrabold leading-6 text-foreground transition-colors group-hover:text-primary">
 				{title}
 			</h3>
 
@@ -189,7 +184,7 @@ export function EntityCardBadge({
 				"inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold",
 				tone === "success"
 					? "bg-emerald-500/12 text-emerald-700 dark:text-emerald-300"
-					: "bg-muted text-muted-foreground",
+					: "bg-muted text-muted-foreground ring-1 ring-border/60",
 				className
 			)}
 		>
@@ -210,7 +205,7 @@ export function EntityCardFooter({
 	cta: ReactNode;
 }) {
 	return (
-		<div className="mt-auto flex items-center justify-between gap-2 border-t border-border/70 px-4 py-2.5 text-xs">
+		<div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed border-border/80 px-4 py-2.5 text-xs">
 			<div className="flex min-w-0 items-center gap-3 text-muted-foreground">
 				{meta}
 			</div>

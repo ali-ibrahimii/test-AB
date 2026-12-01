@@ -44,7 +44,7 @@ export function QuizDetailActions({ quiz }: QuizDetailActionsProps) {
 
 	if (quiz.is_registered) {
 		return (
-			<p className="text-sm font-medium text-emerald-600">
+			<p className="text-sm font-medium text-primary">
 				{t("alreadyRegistered")}
 			</p>
 		);

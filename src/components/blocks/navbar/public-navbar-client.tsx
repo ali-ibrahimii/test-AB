@@ -18,6 +18,8 @@ import {
 	SheetTitle,
 	SheetTrigger,
 } from "@/components/ui/sheet";
+import { LocaleSwitcher } from "@/components/widgets/locale-switcher";
+import { ThemeSwitcher } from "@/components/widgets/theme-switcher";
 import { useIsPathActive } from "@/hooks/route-hooks";
 import { Link } from "@/i18n/navigation";
 import { isRtl } from "@/i18n/routing";
@@ -180,6 +182,7 @@ export function MobileNavSheet({
 	dashboardLabel,
 	openMenuLabel,
 	closeMenuLabel,
+	themeLabel,
 }: {
 	navLinks: ResolvedNavLink[];
 	brandName: string;
@@ -187,6 +190,7 @@ export function MobileNavSheet({
 	dashboardLabel: string;
 	openMenuLabel: string;
 	closeMenuLabel: string;
+	themeLabel: string;
 }) {
 	const [open, setOpen] = useState(false);
 	const locale = useLocale();
@@ -269,11 +273,18 @@ export function MobileNavSheet({
 					</div>
 				</nav>
 
-				<div className="border-t border-border/60 p-4">
+				<div className="space-y-3 border-t border-border/60 p-4">
+					<div className="flex items-center justify-between gap-2">
+						<LocaleSwitcher className="min-h-9" />
+						<ThemeSwitcher
+							label={themeLabel}
+							className="size-9 border border-border/70 bg-card/60"
+						/>
+					</div>
 					<Link
 						href={isAuthenticated ? dashboardPath : signInUrl}
 						onClick={() => setOpen(false)}
-						className="button-primary h-10 w-full rounded-xl text-xs font-bold"
+						className="button-primary flex h-10 w-full items-center justify-center rounded-xl text-xs font-bold"
 					>
 						{isAuthenticated ? dashboardLabel : signInLabel}
 					</Link>
