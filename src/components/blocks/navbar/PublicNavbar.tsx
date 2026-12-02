@@ -82,7 +82,7 @@ export async function PublicNavbar() {
 	const navLinks: ResolvedNavLink[] = [
 		{
 			href: routes.courses.page(),
-			label: t("header.school"),
+			label: t("header.courses"),
 			children: [
 				{
 					href: routes.courses.page(),

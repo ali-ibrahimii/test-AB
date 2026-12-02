@@ -4480,6 +4480,11 @@
 		"detail": {
 			"backToAll": "All roadmaps",
 			"trackLabel": "Learning path",
+			"progress": "Your progress",
+			"progressValue": "{completed} of {total} courses completed",
+			"completed": "Completed",
+			"inProgress": "In progress",
+			"notStarted": "Not started",
 			"stepNumber": "Step {number}",
 			"openCourse": "Open course",
 			"emptyItems": "No courses have been added to this roadmap yet."
@@ -4600,7 +4605,11 @@
 		"socialSubtitle": "Memory-heavy subjects organised with timelines, maps and a revision routine.",
 		"examBadge": "Exam readiness",
 		"examTitle": "Test technique and mock exams",
-		"examSubtitle": "Elimination method, time management and a full simulation of exam day."
+		"examSubtitle": "Elimination method, time management and a full simulation of exam day.",
+		"tabGeneral": "General skills",
+		"generalBadge": "Life and professional skills",
+		"generalTitle": "Programming, art, cooking, sewing and more",
+		"generalSubtitle": "Practical courses for learning new skills, beyond the school curriculum."
 	},
 	"content": {
 		"schoolHub": {

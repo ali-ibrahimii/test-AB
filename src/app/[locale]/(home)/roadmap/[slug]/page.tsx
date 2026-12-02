@@ -3,6 +3,8 @@ import {
 	ArrowRight,
 	BookOpen,
 	CheckCircle2,
+	Circle,
+	PlayCircle,
 	Route,
 } from "lucide-react";
 import { notFound } from "next/navigation";
@@ -10,9 +12,11 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CoverFillImage } from "@/components/blocks/course/cover-image";
 import { getPublishedRoadmapBySlug } from "@/components/blocks/roadmap/actions";
 import { resolveEntityCardImage } from "@/components/blocks/shared/card-images";
+import { Progress } from "@/components/ui/progress";
 import { Link } from "@/i18n/navigation";
 import { isRtl } from "@/i18n/routing";
 import { routes } from "@/lib/routes";
+import { createClient } from "@/lib/supabase/server";
 import type { BaseParams } from "@/types/common.types";
 
 /**
@@ -32,6 +36,50 @@ export default async function RoadmapDetailPage({
 	if (!result.success) notFound();
 	const roadmap = result.data;
 	if (!roadmap) notFound();
+
+	const supabase = await createClient();
+
+	const courseIds = roadmap.roadmap_items
+		.map((item) => item.course_id)
+		.filter((id): id is string => Boolean(id));
+
+	const { data: claimsData } = await supabase.auth.getClaims();
+	const userId = claimsData?.claims?.sub;
+
+	type RoadmapProgress = { progress: number; completed: boolean };
+	const progressByCourse = new Map<string, RoadmapProgress>();
+	if (userId && courseIds.length > 0) {
+		const { data: enrollments } = await supabase
+			.from("enrollments")
+			.select("course_id, progress_percentage, completed_at")
+			.eq("user_id", userId)
+			.in("course_id", courseIds);
+		for (const enrollment of enrollments ?? []) {
+			if (!enrollment.course_id) continue;
+			const completed =
+				Boolean(enrollment.completed_at) ||
+				(enrollment.progress_percentage ?? 0) >= 100;
+			progressByCourse.set(enrollment.course_id, {
+				progress: completed ? 100 : (enrollment.progress_percentage ?? 0),
+				completed,
+			});
+		}
+	}
+
+	const totalSteps = roadmap.roadmap_items.length;
+	const completedSteps = roadmap.roadmap_items.filter((item) =>
+		item.course_id
+			? (progressByCourse.get(item.course_id)?.completed ?? false)
+			: false
+	).length;
+	const averageProgress =
+		totalSteps > 0
+			? roadmap.roadmap_items.reduce(
+					(sum, item) =>
+						sum + (progressByCourse.get(item.course_id ?? "")?.progress ?? 0),
+					0
+				) / totalSteps
+			: 0;
 
 	const cover = resolveEntityCardImage({
 		customSrc: roadmap.cover_image_url,
@@ -68,6 +116,21 @@ export default async function RoadmapDetailPage({
 					<p className="mt-7 text-xs font-semibold text-white/60">
 						{t("coursesCount", { count: roadmap.roadmap_items.length })}
 					</p>
+
+					{userId && totalSteps > 0 ? (
+						<div className="mt-5 max-w-xl space-y-2">
+							<div className="flex items-center justify-between text-xs font-semibold text-white/80">
+								<span>{t("detail.progress")}</span>
+								<span className="tabular-nums">
+									{t("detail.progressValue", {
+										completed: completedSteps,
+										total: totalSteps,
+									})}
+								</span>
+							</div>
+							<Progress value={averageProgress} className="h-2 bg-white/15" />
+						</div>
+					) : null}
 				</header>
 
 				{roadmap.roadmap_items.length === 0 ? (
@@ -107,7 +170,24 @@ export default async function RoadmapDetailPage({
 												</span>
 											) : null}
 										</div>
-										<CheckCircle2 className="hidden size-5 text-emerald-500 sm:block" />
+										{(() => {
+											const itemProgress = item.course_id
+												? progressByCourse.get(item.course_id)
+												: undefined;
+											if (itemProgress?.completed) {
+												return (
+													<CheckCircle2 className="hidden size-5 text-emerald-500 sm:block" />
+												);
+											}
+											if (itemProgress) {
+												return (
+													<PlayCircle className="hidden size-5 text-primary sm:block" />
+												);
+											}
+											return (
+												<Circle className="hidden size-5 text-muted-foreground/60 sm:block" />
+											);
+										})()}
 									</article>
 								);
 								return (

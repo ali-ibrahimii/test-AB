@@ -9,7 +9,8 @@ export type HubTrackId =
 	| "languages"
 	| "social"
 	| "exam"
-	| "school";
+	| "school"
+	| "general";
 
 export const HUB_TRACKS: readonly HubTrackId[] = [
 	"math",
@@ -18,6 +19,7 @@ export const HUB_TRACKS: readonly HubTrackId[] = [
 	"social",
 	"exam",
 	"school",
+	"general",
 ];
 
 export type HubCourseItem = {
@@ -286,6 +288,11 @@ const TRACK_MATCHERS: { track: HubTrackId; pattern: RegExp }[] = [
 		pattern:
 			/کانکور|كانکور|تست|ټیسټ|آزمون|ازموینه|آمادگی|چمتووالی|kankor|exam|test|mock|omr|practice/i,
 	},
+	{
+		track: "general",
+		pattern:
+			/برنامه|برنامه‌نویسی|پروگرام|programming|code|coding|python|javascript|java|paint|نقاشی|drawing|art|هنر|کیک|cake|baking|خیاطی|sewing|tailor|زبان انگلیسی|english language|cooking|آشپزی|music|موسیقی|design|طراحی|photo|عکاسی/i,
+	},
 ];
 
 function inferTrackFromTitle(
@@ -296,7 +303,7 @@ function inferTrackFromTitle(
 		if (pattern.test(title)) return track;
 	}
 	if (gradeId) return "school";
-	return "exam";
+	return "general";
 }
 
 /**

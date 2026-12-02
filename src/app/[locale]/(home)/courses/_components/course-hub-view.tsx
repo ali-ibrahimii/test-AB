@@ -9,6 +9,7 @@ import {
 	Landmark,
 	Languages,
 	Layers,
+	Palette,
 	RotateCcw,
 	Search,
 	Sigma,
@@ -116,6 +117,7 @@ export function SchoolHubView({
 			social: [],
 			exam: [],
 			school: [],
+			general: [],
 		};
 		for (const course of filteredCourses) {
 			map[course.track].push(course);
@@ -186,6 +188,11 @@ export function SchoolHubView({
 			label: t("tabSchool"),
 			icon: <GraduationCap className="size-3.5" />,
 		},
+		{
+			id: "general",
+			label: t("tabGeneral"),
+			icon: <Palette className="size-3.5" />,
+		},
 	];
 
 	const courseSections: {
@@ -243,6 +250,14 @@ export function SchoolHubView({
 			subtitle: t("schoolSubtitle"),
 			variant: "skill",
 			surfaceClass: "bg-muted/25 border-t border-border/55",
+		},
+		{
+			id: "general",
+			badge: t("generalBadge"),
+			title: t("generalTitle"),
+			subtitle: t("generalSubtitle"),
+			variant: "skill",
+			surfaceClass: "bg-background",
 		},
 	];
 
