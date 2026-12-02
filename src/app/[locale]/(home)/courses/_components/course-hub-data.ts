@@ -93,6 +93,48 @@ async function loadContent(locale: Locale): Promise<SchoolHubContent> {
 		.schoolHub;
 }
 
+/**
+ * A `courses` row as the catalog needs it. Every non-identity field is optional
+ * so the narrow fallback select (used when the wide one is rejected) can be
+ * normalised the same way.
+ */
+type HubCourseRow = {
+	id: string;
+	slug?: string | null;
+	title: string;
+	subtitle?: string | null;
+	cover_image_url?: string | null;
+	level?: HubCourseItem["level"] | null;
+	is_free?: boolean | null;
+	price_credits?: number | null;
+	estimated_duration_hours?: number | null;
+	average_rating?: number | null;
+	total_reviews?: number | null;
+	grade_id?: string | null;
+	grade?: { name: string } | { name: string }[] | null;
+	subject?: { name: string } | { name: string }[] | null;
+	instructor?:
+		| { full_name: string | null }
+		| { full_name: string | null }[]
+		| null;
+};
+
+/** Columns the catalog reads from `courses` plus its lookup embeds. */
+const HUB_COURSE_SELECT =
+	"id, slug, title, subtitle, cover_image_url, level, is_free, price_credits, estimated_duration_hours, average_rating, total_reviews, grade_id, grade:grades(id, name), subject:subjects(name), instructor:profiles!courses_instructor_id_fkey(full_name)";
+
+/**
+ * The catalog is public, so it must survive a schema that predates the optional
+ * course columns. This select only uses columns present since the core schema.
+ */
+const HUB_COURSE_SELECT_MINIMAL =
+	"id, slug, title, subtitle, cover_image_url, level, is_free, estimated_duration_hours, grade_id, grade:grades(id, name), subject:subjects(name)";
+
+function firstOrSelf<T>(value: T | T[] | null | undefined): T | null {
+	if (Array.isArray(value)) return value[0] ?? null;
+	return value ?? null;
+}
+
 type RoadmapItemJoin = {
 	id: string;
 	course_id: string;
@@ -153,7 +195,15 @@ async function buildLivePaths(
 			ascending: true,
 		});
 
-	if (error || !data) return { paths: [], extraCourses: [] };
+	if (error || !data) {
+		if (error) {
+			console.error(
+				`[courses] roadmap query failed: ${error.message}`,
+				error.details ?? ""
+			);
+		}
+		return { paths: [], extraCourses: [] };
+	}
 
 	const paths: LearningPathItem[] = [];
 	const extraCourses: HubCourseItem[] = [];
@@ -263,33 +313,50 @@ export async function getSchoolHubData(locale: Locale): Promise<SchoolHubData> {
 
 	try {
 		const supabase = await createClient();
-		const { data } = await supabase
+		const wide = await supabase
 			.from("courses")
-			.select(
-				"id, slug, title, subtitle, cover_image_url, level, is_free, price_credits, estimated_duration_hours, average_rating, total_reviews, grade_id, instructor_id, grade:grades(id, name), subject:subjects(name), instructor:profiles!courses_instructor_id_fkey(full_name, role)"
-			)
+			.select(HUB_COURSE_SELECT)
 			.eq("is_published", true)
 			.eq("visibility", "public")
 			.order("created_at", { ascending: false })
 			.limit(24);
 
-		const eligibleRows = (data ?? []).filter((row) => {
-			const instructor = Array.isArray(row.instructor)
-				? row.instructor[0]
-				: row.instructor;
-			return (
-				!row.instructor_id ||
-				instructor?.role === "instructor" ||
-				instructor?.role === "admin"
-			);
-		});
+		let rows = (wide.data ?? []) as unknown as HubCourseRow[];
 
-		const publishedCourses: HubCourseItem[] = eligibleRows.map((row) => {
-			const subject = Array.isArray(row.subject) ? row.subject[0] : row.subject;
-			const grade = Array.isArray(row.grade) ? row.grade[0] : row.grade;
-			const instructor = Array.isArray(row.instructor)
-				? row.instructor[0]
-				: row.instructor;
+		// A rejected select (a column this deployment lacks, an embed PostgREST
+		// cannot resolve) used to leave the catalog silently empty. Retry with
+		// the columns every schema version has and keep the PostgREST message in
+		// the server log so the real cause is visible.
+		if (wide.error) {
+			console.error(
+				`[courses] hub query failed, retrying with the minimal column set: ${wide.error.message}`,
+				wide.error.details ?? ""
+			);
+
+			const minimal = await supabase
+				.from("courses")
+				.select(HUB_COURSE_SELECT_MINIMAL)
+				.eq("is_published", true)
+				.order("created_at", { ascending: false })
+				.limit(24);
+
+			if (minimal.error) {
+				console.error(
+					`[courses] minimal hub query failed: ${minimal.error.message}`,
+					minimal.error.details ?? ""
+				);
+			}
+
+			rows = (minimal.data ?? []) as unknown as HubCourseRow[];
+		}
+
+		const publishedCourses: HubCourseItem[] = rows.map((row) => {
+			const subject = firstOrSelf(row.subject);
+			const grade = firstOrSelf(row.grade);
+			// The instructor embed comes back empty for signed-out visitors
+			// (profiles are readable per-role), which must never hide a published
+			// course: fall back to the neutral label instead of dropping the row.
+			const instructor = firstOrSelf(row.instructor);
 			const track = inferTrackFromTitle(row.title, row.grade_id);
 
 			return {
@@ -300,10 +367,7 @@ export async function getSchoolHubData(locale: Locale): Promise<SchoolHubData> {
 				isFeatured: false,
 				categoryLabel: subject?.name ?? content.labels.course,
 				subLabel: grade?.name ?? content.labels.allLevels,
-				instructorName:
-					row.instructor_id && instructor?.role === "instructor"
-						? (instructor.full_name ?? content.labels.team)
-						: content.labels.team,
+				instructorName: instructor?.full_name ?? content.labels.team,
 				level: row.level ?? "all_levels",
 				isFree: Boolean(row.is_free),
 				priceCredits: row.price_credits ?? 0,
@@ -316,7 +380,7 @@ export async function getSchoolHubData(locale: Locale): Promise<SchoolHubData> {
 					row.average_rating && row.average_rating > 0
 						? row.average_rating
 						: 4.9,
-				votes: row.total_reviews > 0 ? row.total_reviews : 0,
+				votes: row.total_reviews ?? 0,
 				imageSrc: row.cover_image_url ?? "",
 				href: routes.courses.slug.page({ slug: row.slug ?? row.id }),
 			};
