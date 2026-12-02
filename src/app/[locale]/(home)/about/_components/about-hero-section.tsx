@@ -17,6 +17,7 @@ import { Link } from "@/i18n/navigation";
 import { routes } from "@/lib/routes";
 import { useAboutMotion } from "./about-motion";
 
+/** About hero — a printed paper sheet with a taped study record on the right. */
 export function AboutHeroSection({ isRtl }: { isRtl: boolean }) {
 	const t = useTranslations("aboutUs");
 	const tApp = useTranslations("app");
@@ -30,203 +31,198 @@ export function AboutHeroSection({ isRtl }: { isRtl: boolean }) {
 	] as const;
 
 	return (
-		<section className="relative overflow-hidden bg-[#0b1222] text-white">
-			<div
-				aria-hidden="true"
-				className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_12%_8%,rgba(124,229,209,0.22),transparent_38%),radial-gradient(circle_at_88%_12%,rgba(137,100,255,0.4),transparent_42%),radial-gradient(circle_at_50%_120%,rgba(106,75,212,0.28),transparent_48%)]"
-			/>
-			<div
-				aria-hidden="true"
-				className="pointer-events-none absolute inset-0 opacity-[.14] [background-image:radial-gradient(rgba(255,255,255,.65)_.7px,transparent_.7px)] [background-size:24px_24px]"
-			/>
+		<section className="mx-auto max-w-[1320px] px-4 pt-5 sm:px-6 sm:pt-7 lg:px-8">
+			<div className="studio-hero">
+				<div
+					aria-hidden="true"
+					className="pointer-events-none absolute inset-x-5 bottom-5 top-5 z-0 rounded-[1.4rem] border border-foreground/6"
+				/>
 
-			<div className="relative mx-auto grid max-w-[1320px] items-center gap-14 px-5 pb-28 pt-14 sm:px-6 sm:pb-32 sm:pt-18 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,.92fr)] lg:gap-16 lg:px-8 lg:pb-36 lg:pt-24">
-				<motion.div
-					variants={aboutMotion.stagger}
-					initial="hidden"
-					animate="show"
-				>
-					<motion.span
-						variants={aboutMotion.item}
-						className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.07] px-3.5 py-2 text-xs font-bold text-white/80 backdrop-blur-sm"
-					>
-						<GraduationCap className="size-3.5 text-[#b7f486]" />
-
-						{t("hero.badge")}
-					</motion.span>
-
-					<motion.h1
-						variants={aboutMotion.item}
-						className="mt-6 max-w-[600px] text-[1.9rem] font-black leading-[1.35] tracking-tight sm:text-[2.6rem] lg:text-[3rem]"
-					>
-						{t.rich("hero.title", {
-							accent: (chunks) => (
-								<span className="bg-gradient-to-l from-[#b7f486] via-[#7ce5d1] to-[#b8a4ff] bg-clip-text text-transparent">
-									{chunks}
-								</span>
-							),
-						})}
-					</motion.h1>
-
-					<motion.p
-						variants={aboutMotion.item}
-						className="mt-5 max-w-[560px] text-sm leading-8 text-white/65 sm:text-base sm:leading-9"
-					>
-						{t("hero.subtitle")}
-					</motion.p>
-
+				<div className="relative z-10 grid items-center gap-12 px-5 py-11 sm:px-9 sm:py-14 lg:grid-cols-[minmax(0,1.02fr)_minmax(0,0.94fr)] lg:gap-14 lg:px-12 lg:py-16">
 					<motion.div
-						variants={aboutMotion.item}
-						className="mt-8 flex flex-col gap-3 sm:flex-row"
+						variants={aboutMotion.stagger}
+						initial="hidden"
+						animate="show"
+						className="max-w-[560px]"
 					>
-						<Link
-							href={routes.courses.page()}
-							className="button-primary bg-[#b7f486] text-[#17233a] shadow-black/20 hover:bg-[#c9f8a2] hover:shadow-primary/25"
+						<motion.span
+							variants={aboutMotion.item}
+							className="studio-index block"
 						>
-							<Sparkles className="size-4" />
+							{t("hero.panel.eyebrow")}
+						</motion.span>
 
-							{t("hero.cta.primary")}
+						<motion.div variants={aboutMotion.item} className="mt-4">
+							<span className="studio-stamp">
+								<GraduationCap className="size-3.5" />
+								{t("hero.badge")}
+							</span>
+						</motion.div>
 
-							<Arrow className="size-4" />
-						</Link>
-
-						<Link
-							href="#demo"
-							className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/[.07] px-6 py-3 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/[.16]"
+						<motion.h1
+							variants={aboutMotion.item}
+							className="studio-hero-title mt-4"
 						>
-							{t("hero.cta.secondary")}
-						</Link>
+							{t.rich("hero.title", {
+								accent: (chunks) => (
+									<span className="home-highlight">{chunks}</span>
+								),
+							})}
+						</motion.h1>
+
+						<motion.div
+							variants={aboutMotion.item}
+							className="studio-rule mt-5 max-w-[420px]"
+						/>
+
+						<motion.p
+							variants={aboutMotion.item}
+							className="mt-4 max-w-[520px] text-sm leading-8 text-muted-foreground sm:text-[15px]"
+						>
+							{t("hero.subtitle")}
+						</motion.p>
+
+						<motion.div
+							variants={aboutMotion.item}
+							className="mt-7 flex flex-col gap-2.5 sm:flex-row"
+						>
+							<Link
+								href={routes.courses.page()}
+								className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#e7a93c] px-6 text-sm font-black text-[#2b1d05] shadow-[0_18px_30px_-22px_rgba(90,60,10,.75)] transition hover:-translate-y-0.5 hover:bg-[#f0bd6a]"
+							>
+								<Sparkles className="size-4" />
+								{t("hero.cta.primary")}
+								<Arrow className="size-4" />
+							</Link>
+
+							<Link
+								href="#demo"
+								className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-border bg-card px-6 text-sm font-bold text-foreground transition hover:border-primary/35 hover:bg-muted/60"
+							>
+								{t("hero.cta.secondary")}
+							</Link>
+						</motion.div>
+
+						<motion.div
+							variants={aboutMotion.item}
+							className="mt-7 flex flex-wrap gap-x-5 gap-y-3 border-t border-border/70 pt-5 text-[11px] font-semibold text-muted-foreground"
+						>
+							{highlights.map(({ key, icon: Icon }) => (
+								<span key={key} className="inline-flex items-center gap-2">
+									<span className="flex size-5 items-center justify-center rounded-full bg-primary/10 text-primary">
+										<Icon className="size-3" />
+									</span>
+									{t(`features.${key}.title`)}
+								</span>
+							))}
+						</motion.div>
 					</motion.div>
 
+					{/* Study record — a taped sheet that mirrors the real product */}
 					<motion.div
-						variants={aboutMotion.item}
-						className="mt-8 flex flex-wrap gap-x-5 gap-y-3 text-[11px] font-semibold text-white/65"
+						variants={aboutMotion.card}
+						initial="hidden"
+						animate="show"
+						className="relative mx-auto w-full max-w-[430px] pb-4 pt-3"
 					>
-						{highlights.map(({ key, icon: Icon }) => (
-							<span key={key} className="inline-flex items-center gap-2">
-								<span className="flex size-5 items-center justify-center rounded-full bg-[#b7f486]/15 text-[#b7f486]">
-									<Icon className="size-3" />
+						<div
+							aria-hidden="true"
+							className="absolute inset-x-4 bottom-0 top-7 rotate-[2deg] rounded-[1.4rem] border border-[#e7a93c]/45 bg-[#e7a93c]/12"
+						/>
+
+						<div className="studio-card relative rotate-[-1.2deg] p-5 pt-7">
+							<span
+								aria-hidden="true"
+								className="studio-tape -top-3 start-1/2 -translate-x-1/2 -rotate-[3deg] rounded-[2px]"
+							/>
+
+							<div className="flex items-center justify-between border-b border-border/70 pb-3">
+								<span className="flex items-center gap-2 text-[11px] font-extrabold text-foreground">
+									<span className="flex size-6 items-center justify-center rounded-lg bg-primary/10 text-primary">
+										<BookOpen className="size-3.5" />
+									</span>
+									{t("hero.panel.eyebrow")}
 								</span>
 
-								{t(`features.${key}.title`)}
-							</span>
-						))}
-					</motion.div>
-				</motion.div>
-
-				{/* Product preview — mirrors the real dashboard, no images needed */}
-				<motion.div
-					variants={aboutMotion.card}
-					initial="hidden"
-					animate="show"
-					className="relative mx-auto w-full max-w-[430px] lg:max-w-[460px]"
-				>
-					<div
-						aria-hidden="true"
-						className="absolute -top-6 -end-4 size-32 rounded-full bg-violet-500/30 blur-3xl"
-					/>
-
-					<div className="relative overflow-hidden rounded-[26px] border border-white/15 bg-[#0f182c]/90 shadow-[0_40px_80px_-32px_rgba(0,0,0,.8)] backdrop-blur-xl">
-						<div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
-							<span className="flex items-center gap-2 text-[11px] font-bold text-white/70">
-								<span className="flex size-6 items-center justify-center rounded-lg bg-[#b7f486]/15 text-[#b7f486]">
-									<BookOpen className="size-3.5" />
-								</span>
-
-								{t("hero.panel.eyebrow")}
-							</span>
-
-							<span className="flex items-center gap-1.5 rounded-full bg-[#b7f486]/12 px-2.5 py-1 text-[10px] font-bold text-[#b7f486]">
-								<Flame className="size-3" />
-
-								{t("hero.panel.streakValue")}
-							</span>
-						</div>
-
-						<div className="px-5 py-5">
-							<div className="flex items-end justify-between gap-3">
-								<p className="text-sm font-extrabold text-white">
-									{t("hero.panel.title")}
-								</p>
-
-								<span className="text-lg font-black text-[#b7f486]">
-									{t("hero.panel.progressValue")}
+								<span className="flex items-center gap-1.5 rounded-full bg-[#e7a93c]/15 px-2.5 py-1 text-[10px] font-extrabold text-[#a9761c] dark:text-[#f0bd6a]">
+									<Flame className="size-3" />
+									{t("hero.panel.streakValue")}
 								</span>
 							</div>
 
-							<div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10">
-								<motion.div
-									className="h-full rounded-full bg-gradient-to-r from-[#b7f486] to-[#7ce5d1]"
-									initial={{ width: 0 }}
-									animate={{ width: "76%" }}
-									transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
-								/>
-							</div>
-
-							<div className="mt-5 flex items-center justify-between text-[11px]">
-								<span className="font-semibold text-white/70">
-									{t("hero.panel.progressLabel")}
-								</span>
-
-								<span className="text-white/45">
-									{t("hero.panel.progressValue")}
-								</span>
-							</div>
-
-							<div className="mt-4 grid grid-cols-2 gap-2.5">
-								<div className="rounded-2xl border border-white/10 bg-white/[.05] p-3">
-									<p className="text-[10px] text-white/45">
-										{t("hero.panel.lesson")}
+							<div className="pt-4">
+								<div className="flex items-end justify-between gap-3">
+									<p className="text-sm font-extrabold text-foreground">
+										{t("hero.panel.title")}
 									</p>
 
-									<p className="mt-1 text-sm font-extrabold">
-										{t("hero.panel.lessonValue")}
+									<span className="text-lg font-black text-primary">
+										{t("hero.panel.progressValue")}
+									</span>
+								</div>
+
+								<div className="mt-3 h-1.5 overflow-hidden rounded-full bg-muted">
+									<motion.div
+										className="h-full rounded-full bg-primary"
+										initial={{ width: 0 }}
+										animate={{ width: "76%" }}
+										transition={{ duration: 1, ease: [0.22, 1, 0.36, 1] }}
+									/>
+								</div>
+
+								<div className="mt-4 grid grid-cols-2 gap-2.5">
+									<div className="rounded-xl border border-dashed border-border bg-muted/40 p-3">
+										<p className="text-[10px] text-muted-foreground">
+											{t("hero.panel.lesson")}
+										</p>
+
+										<p className="mt-1 text-sm font-extrabold text-foreground">
+											{t("hero.panel.lessonValue")}
+										</p>
+									</div>
+
+									<div className="rounded-xl border border-dashed border-border bg-muted/40 p-3">
+										<p className="text-[10px] text-muted-foreground">
+											{t("hero.panel.quiz")}
+										</p>
+
+										<p className="mt-1 text-sm font-extrabold text-foreground">
+											{t("hero.panel.quizValue")}
+										</p>
+									</div>
+								</div>
+							</div>
+
+							<div className="mt-4 flex items-start gap-3 rounded-xl border border-[#e7a93c]/30 bg-[#e7a93c]/[.08] p-3.5">
+								<span className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-[#e7a93c]/20 text-[#a9761c] dark:text-[#f0bd6a]">
+									<Award className="size-4" />
+								</span>
+
+								<div className="min-w-0">
+									<p className="text-[11px] font-extrabold text-foreground">
+										{t("hero.panel.certificate")}
+									</p>
+
+									<p className="mt-1 text-[10px] leading-5 text-muted-foreground">
+										{t("hero.panel.certificateDesc")}
 									</p>
 								</div>
 
-								<div className="rounded-2xl border border-white/10 bg-white/[.05] p-3">
-									<p className="text-[10px] text-white/45">
-										{t("hero.panel.quiz")}
-									</p>
-
-									<p className="mt-1 text-sm font-extrabold">
-										{t("hero.panel.quizValue")}
-									</p>
-								</div>
+								<span className="flex shrink-0 items-center gap-1 rounded-full bg-card px-2 py-1 text-[9px] font-bold text-primary ring-1 ring-border">
+									<BadgeCheck className="size-3" />
+									{t("hero.panel.verified")}
+								</span>
 							</div>
 						</div>
 
-						<div className="mx-5 mb-5 flex items-start gap-3 rounded-2xl border border-[#b7f486]/20 bg-[#b7f486]/[.07] p-3.5">
-							<span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-[#b7f486]/15 text-[#b7f486]">
-								<Award className="size-4" />
+						<div className="absolute -top-1 start-0 hidden rotate-[-3deg] items-center gap-2 rounded-lg border border-border bg-card px-2.5 py-1.5 text-[10px] font-extrabold shadow-[0_14px_26px_-20px_rgba(40,32,20,.8)] sm:flex">
+							<span className="rounded bg-[#e7a93c]/18 p-1 text-[#a9761c] dark:text-[#f0bd6a]">
+								<Sparkles className="size-3" />
 							</span>
-
-							<div className="min-w-0">
-								<p className="text-[11px] font-extrabold text-white">
-									{t("hero.panel.certificate")}
-								</p>
-
-								<p className="mt-1 text-[10px] leading-5 text-white/50">
-									{t("hero.panel.certificateDesc")}
-								</p>
-							</div>
-
-							<span className="flex shrink-0 items-center gap-1 rounded-full bg-[#b7f486]/15 px-2 py-1 text-[9px] font-bold text-[#b7f486]">
-								<BadgeCheck className="size-3" />
-
-								{t("hero.panel.verified")}
-							</span>
+							{tApp("name")}
 						</div>
-					</div>
-
-					<div className="absolute -top-3 -start-2 hidden items-center gap-2 rounded-2xl border border-white/15 bg-[#222d44]/95 px-3 py-2 text-[10px] font-bold shadow-xl backdrop-blur sm:flex">
-						<span className="rounded-lg bg-violet-400/15 p-1.5 text-violet-200">
-							<Sparkles className="size-3.5" />
-						</span>
-
-						{tApp("name")}
-					</div>
-				</motion.div>
+					</motion.div>
+				</div>
 			</div>
 		</section>
 	);

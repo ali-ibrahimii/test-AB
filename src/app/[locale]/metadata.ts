@@ -59,14 +59,6 @@ export async function generateMetadata({
 			siteName: appName,
 			title: appName,
 			description,
-			images: [
-				{
-					url: "/og-image.png",
-					width: 1200,
-					height: 630,
-					alt: appName,
-				},
-			],
 		},
 		twitter: {
 			card: "summary_large_image",
@@ -74,7 +66,6 @@ export async function generateMetadata({
 			creator: "@AbzarKankor",
 			title: appName,
 			description,
-			images: ["/og-image.png"],
 		},
 		robots: {
 			index: true,

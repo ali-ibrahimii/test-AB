@@ -10,12 +10,10 @@ import {
 	Play,
 	School,
 	Sparkles,
-	Target,
 	Users,
 	WifiOff,
 	Zap,
 } from "lucide-react";
-import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import type { Locale } from "@/i18n";
 import { Link } from "@/i18n/navigation";
@@ -32,6 +30,7 @@ import {
 import type { HomeCatalogData } from "./_components/home-catalog-data";
 import { HorizontalCardSection } from "./_components/horizontal-card-section";
 import { PartnerInstitutionsSection } from "./_components/partner-institutions-section";
+import { SiteHero } from "./_components/site-hero";
 
 export default async function HomeContent({
 	locale,
@@ -40,10 +39,7 @@ export default async function HomeContent({
 	locale: Locale;
 	catalog: HomeCatalogData;
 }) {
-	const [t, app] = await Promise.all([
-		getTranslations({ locale, namespace: "landing" }),
-		getTranslations({ locale, namespace: "app" }),
-	]);
+	const t = await getTranslations({ locale, namespace: "landing" });
 
 	const Arrow = isRtl(locale) ? ArrowLeft : ArrowRight;
 	const viewMoreLabel = t("shelves.viewMore");
@@ -54,43 +50,25 @@ export default async function HomeContent({
 			value: t("stats.flashcards"),
 			label: t("stats.flashcardsLabel"),
 			icon: Zap,
-			tint: "bg-[#eee8ff] text-[#6b4dd7]",
+			tint: "bg-primary/10 text-primary",
 		},
 		{
 			value: t("stats.offline"),
 			label: t("stats.offlineLabel"),
 			icon: WifiOff,
-			tint: "bg-[#e1f6ec] text-[#258263]",
+			tint: "bg-[#e7a93c]/18 text-[#a9761c] dark:text-[#f0bd6a]",
 		},
 		{
 			value: t("stats.modules"),
 			label: t("stats.modulesLabel"),
 			icon: BookOpen,
-			tint: "bg-[#e6f1ff] text-[#3a79c2]",
+			tint: "bg-[#3f6b8c]/12 text-[#3f6b8c] dark:text-[#8fb4d4]",
 		},
 		{
 			value: t("showcase.statsRoles"),
 			label: t("showcase.statsRolesLabel"),
 			icon: Users,
-			tint: "bg-[#ffeddf] text-[#c87949]",
-		},
-	] as const;
-
-	const subjects = [
-		{
-			key: "subjectMath",
-			value: 84,
-			color: "#b7f486",
-		},
-		{
-			key: "subjectPhysics",
-			value: 65,
-			color: "#a58cff",
-		},
-		{
-			key: "subjectBio",
-			value: 72,
-			color: "#7ce5d1",
+			tint: "bg-[#c2674a]/12 text-[#a8543a] dark:text-[#e08c6e]",
 		},
 	] as const;
 
@@ -102,7 +80,7 @@ export default async function HomeContent({
 			feature: t("showcase.studentFeature"),
 			cta: t("showcase.studentCta"),
 			href: routes.auth.signup.page({ type: "student" }),
-			tint: "bg-[#e8e0ff] text-[#6246be]",
+			tint: "bg-primary/10 text-primary",
 		},
 		{
 			icon: BookOpen,
@@ -111,7 +89,7 @@ export default async function HomeContent({
 			feature: t("showcase.teacherFeature"),
 			cta: t("instructor.cta"),
 			href: routes.auth.signup.page({ type: "instructor" }),
-			tint: "bg-[#dcf4e7] text-[#268064]",
+			tint: "bg-[#e7a93c]/18 text-[#a9761c] dark:text-[#f0bd6a]",
 		},
 		{
 			icon: School,
@@ -120,7 +98,7 @@ export default async function HomeContent({
 			feature: t("showcase.schoolFeature"),
 			cta: t("school.cta"),
 			href: routes.auth.signup.page({ type: "school" }),
-			tint: "bg-[#e0ecff] text-[#427dc5]",
+			tint: "bg-[#c2674a]/12 text-[#a8543a] dark:text-[#e08c6e]",
 		},
 	] as const;
 
@@ -129,147 +107,133 @@ export default async function HomeContent({
 	const heroFeatures = ["featureOne", "featureTwo", "featureThree"] as const;
 
 	return (
-		<div className="min-h-screen overflow-x-clip bg-[#f9faff] text-[#19243b] dark:bg-[#141b2c] dark:text-slate-100">
-			{/* Hero */}
-			<section className="mx-auto max-w-[1320px] px-4 pt-4 sm:px-6 sm:pt-6 lg:px-8">
-				<div className="relative isolate overflow-hidden rounded-[26px] border border-white/10 bg-[#0f1a2c] bg-[radial-gradient(circle_at_6%_112%,rgba(94,207,173,.22),transparent_36%),radial-gradient(circle_at_88%_-10%,rgba(137,100,255,.36),transparent_42%),linear-gradient(125deg,#0f1a2c_4%,#16223a_58%,#20223f_100%)] text-white shadow-[0_34px_80px_-46px_rgba(14,19,49,.7)] sm:rounded-[34px]">
-					<div
-						aria-hidden="true"
-						className="pointer-events-none absolute inset-0 opacity-[.13] [background-image:radial-gradient(rgba(255,255,255,.6)_.7px,transparent_.7px)] [background-size:24px_24px]"
-					/>
+		<div className="min-h-screen overflow-x-clip bg-background text-foreground">
+			{/* Hero — editorial paper sheet with a taped photograph */}
+			<section className="mx-auto max-w-[1320px] px-4 pt-5 sm:px-6 sm:pt-7 lg:px-8">
+				<SiteHero
+					index={`${learnersCount} ${t("showcase.students")}`}
+					eyebrow={
+						<span className="studio-stamp">
+							<Sparkles className="size-3.5" />
+							{t("hero.badge")}
+						</span>
+					}
+					title={t.rich("hero.heading", {
+						accent: (chunks) => (
+							<span className="home-highlight">{chunks}</span>
+						),
+					})}
+					description={t("hero.subtitle")}
+					actions={
+						<>
+							<Link
+								href={routes.courses.page()}
+								className="button-primary min-h-12 gap-2 px-6 text-sm font-black"
+							>
+								<Sparkles className="size-4" />
+								{t("showcase.previewCta")}
+								<Arrow className="size-4" />
+							</Link>
 
-					<div className="relative z-10 grid items-stretch lg:grid-cols-[minmax(0,1fr)_minmax(0,44%)]">
-						{/* Copy */}
-						<div className="px-5 py-10 sm:px-9 sm:py-12 lg:px-12 lg:py-14">
-							<span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.07] px-3 py-1.5 text-[11px] font-bold text-white/80 backdrop-blur-sm">
-								<Sparkles className="size-3.5 text-[#b7f486]" />
-
-								{t("hero.badge")}
-							</span>
-
-							<h1 className="mt-5 max-w-[540px] text-[2rem] font-black leading-[1.4] tracking-tight sm:text-[2.8rem] lg:text-[3.1rem]">
-								{t.rich("hero.heading", {
-									accent: (chunks) => (
-										<span className="bg-gradient-to-l from-[#b7f486] via-[#7ce5d1] to-[#b8a4ff] bg-clip-text text-transparent">
-											{chunks}
-										</span>
-									),
-								})}
-							</h1>
-
-							<p className="mt-4 max-w-[500px] text-sm leading-7 text-white/60 sm:text-[15px] sm:leading-8">
-								{t("hero.subtitle")}
-							</p>
-
-							<div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
-								<Link
-									href={routes.courses.page()}
-									className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#b7f486] px-6 text-sm font-black text-[#17233a] shadow-lg shadow-black/20 transition hover:bg-[#c9f8a2]"
-								>
-									<Sparkles className="size-4" />
-
-									{t("showcase.previewCta")}
-
-									<Arrow className="size-4" />
-								</Link>
-
-								<Link
-									href={routes.auth.signup.page()}
-									className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-white/20 bg-white/[.06] px-6 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/[.14]"
-								>
-									{t("hero.ctaPrimary")}
-
-									<Arrow className="size-4" />
-								</Link>
-							</div>
-
-							<ul className="mt-7 flex flex-wrap gap-x-5 gap-y-2.5 text-[11px] font-semibold text-white/60">
-								{heroFeatures.map((key) => (
-									<li key={key} className="inline-flex items-center gap-1.5">
-										<span className="flex size-4 items-center justify-center rounded-full bg-[#b7f486]/15 text-[#b7f486]">
-											<Check className="size-2.5" strokeWidth={3.5} />
-										</span>
-
-										{t(`showcase.${key}`)}
-									</li>
-								))}
-							</ul>
-						</div>
-
-						{/* Student holding the app */}
-						<div className="relative mx-4 mb-4 overflow-hidden rounded-[22px] border border-white/10 bg-[#0c1526] sm:mx-6 sm:mb-6 lg:m-0 lg:rounded-none lg:border-0 lg:border-s lg:border-white/10">
-							<div className="relative aspect-[4/5] w-full lg:absolute lg:inset-0 lg:aspect-auto">
-								<Image
-									src="/images/hero/hero-student.jpg"
-									alt={t("hero.imageAlt")}
-									fill
-									priority
-									sizes="(max-width: 1023px) 92vw, 44vw"
-									className="object-cover object-[42%_16%]"
-								/>
-							</div>
-
+							<Link
+								href={routes.auth.signup.page()}
+								className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-border bg-card/70 px-6 text-sm font-bold text-foreground backdrop-blur-sm transition hover:border-primary/35 hover:bg-card"
+							>
+								{t("hero.ctaPrimary")}
+								<Arrow className="size-4" />
+							</Link>
+						</>
+					}
+					meta={
+						<ul className="flex flex-wrap gap-x-5 gap-y-2.5 text-[11px] font-semibold text-muted-foreground">
+							{heroFeatures.map((key) => (
+								<li key={key} className="inline-flex items-center gap-1.5">
+									<span className="flex size-4 items-center justify-center rounded-full bg-primary/12 text-primary">
+										<Check className="size-2.5" strokeWidth={3.5} />
+									</span>
+									{t(`showcase.${key}`)}
+								</li>
+							))}
+						</ul>
+					}
+					aside={
+						<div className="relative mx-auto w-full max-w-[440px] pb-6 pe-3 pt-3 ps-1">
+							{/* saffron backing sheet */}
 							<div
 								aria-hidden="true"
-								className={`pointer-events-none absolute inset-0 ${
-									isRtl(locale)
-										? "bg-[linear-gradient(90deg,transparent_52%,rgba(15,26,44,.6)_100%)]"
-										: "bg-[linear-gradient(270deg,transparent_52%,rgba(15,26,44,.6)_100%)]"
-								}`}
+								className="absolute inset-x-4 bottom-0 top-6 rotate-[2.2deg] rounded-[1.7rem] border border-[#e7a93c]/45 bg-[#e7a93c]/12"
 							/>
 
-							<div className="absolute start-3 top-3 flex items-center gap-1.5 rounded-xl border border-white/15 bg-[#1b2740]/80 px-2.5 py-1.5 text-[10px] font-bold text-white shadow-lg backdrop-blur sm:start-4 sm:top-4">
-								<span className="rounded-md bg-[#b7f486]/15 p-1 text-[#b7f486]">
-									<Sparkles className="size-3" />
-								</span>
-
-								{t("showcase.startHere")}
+							<div className="relative rotate-[-1.3deg] overflow-hidden rounded-[1.5rem] border border-border bg-muted shadow-[0_30px_60px_-40px_rgba(40,32,20,0.85)]">
+								<div className="relative aspect-[4/5] w-full sm:aspect-[16/13]">
+									<div
+										aria-hidden="true"
+										className="absolute inset-0 bg-muted bg-[radial-gradient(circle_at_28%_22%,rgba(15,95,85,0.32),transparent_58%),radial-gradient(circle_at_76%_82%,rgba(231,169,60,0.34),transparent_58%)]"
+									/>
+									<div
+										aria-hidden="true"
+										className="pointer-events-none absolute inset-0 bg-[linear-gradient(200deg,rgba(35,32,27,0.02)_38%,rgba(35,32,27,0.45)_100%)]"
+									/>
+									<span className="absolute start-3 top-3 rounded-full border border-white/25 bg-black/45 px-2.5 py-1 text-[10px] font-bold text-white/90 backdrop-blur-md">
+										{t("showcase.startHere")}
+									</span>
+								</div>
 							</div>
 
-							<div className="absolute end-3 bottom-3 flex items-center gap-2 rounded-xl border border-white/15 bg-[#1b2740]/80 px-2.5 py-1.5 shadow-lg backdrop-blur sm:end-4 sm:bottom-4">
-								<span className="flex size-7 items-center justify-center rounded-lg bg-[#b7f486]/15 text-[#b7f486]">
-									<Users className="size-3.5" />
-								</span>
-
-								<span className="leading-tight">
-									<strong className="block text-[11px] font-extrabold text-white">
-										{learnersCount}
-									</strong>
-
-									<small className="block text-[9px] text-white/50">
-										{t("showcase.students")}
-									</small>
-								</span>
+							{/* taped progress note */}
+							<div className="absolute -bottom-1 start-0 w-[188px] -rotate-[2.5deg] rounded-xl border border-border bg-card p-3 shadow-[0_18px_34px_-24px_rgba(40,32,20,0.7)]">
+								<span
+									aria-hidden="true"
+									className="studio-tape -top-2.5 start-1/2 -translate-x-1/2 rounded-[2px]"
+									style={{ height: "0.9rem", width: "3.2rem" }}
+								/>
+								<div className="flex items-center gap-2">
+									<span className="flex size-7 items-center justify-center rounded-lg bg-[#e7a93c]/18 text-[#a9761c] dark:text-[#f0bd6a]">
+										<Zap className="size-3.5" />
+									</span>
+									<span className="text-[11px] font-extrabold text-foreground">
+										{t("stats.flashcardsLabel")}
+									</span>
+								</div>
+								<div className="mt-2.5 h-1.5 overflow-hidden rounded-full bg-muted">
+									<div className="h-full w-[72%] rounded-full bg-primary" />
+								</div>
 							</div>
 						</div>
-					</div>
-				</div>
+					}
+				/>
 			</section>
 
-			{/* Stats */}
-			<section className="mx-auto grid max-w-[1320px] grid-cols-2 gap-3 px-4 pt-5 pb-3 sm:px-6 lg:grid-cols-4 lg:px-8">
-				{stats.map(({ value, label, icon: Icon, tint }) => (
-					<div
-						key={label}
-						className="soft-card flex items-center gap-3 p-4 sm:px-5"
-					>
-						<span
-							className={`flex size-11 shrink-0 items-center justify-center rounded-2xl ${tint}`}
+			{/* Stats — a hand-ruled ledger strip */}
+			<section className="mx-auto max-w-[1320px] px-4 pt-7 pb-2 sm:px-6 lg:px-8">
+				<dl className="grid grid-cols-2 overflow-hidden rounded-[1.25rem] border border-border bg-card/70 shadow-[0_18px_40px_-38px_rgba(50,42,28,0.55)] backdrop-blur-sm lg:grid-cols-4">
+					{stats.map(({ value, label, icon: Icon, tint }, i) => (
+						<div
+							key={label}
+							className={`flex items-center gap-3 p-4 sm:px-5 sm:py-5 ${
+								i % 2 === 1 ? "border-s border-border/70" : ""
+							} ${i > 1 ? "border-t border-border/70 lg:border-t-0" : ""} ${
+								i > 0 ? "lg:border-s lg:border-border/70" : ""
+							}`}
 						>
-							<Icon className="size-5" />
-						</span>
+							<span
+								className={`flex size-10 shrink-0 items-center justify-center rounded-xl ${tint}`}
+							>
+								<Icon className="size-4.5" />
+							</span>
 
-						<div>
-							<p className="text-xl font-extrabold text-[#1d2841] sm:text-2xl dark:text-slate-100">
-								{value}
-							</p>
+							<div className="min-w-0">
+								<dd className="text-lg font-black leading-none tracking-tight text-foreground sm:text-xl">
+									{value}
+								</dd>
 
-							<p className="mt-0.5 text-[11px] text-slate-500 dark:text-slate-400">
-								{label}
-							</p>
+								<dt className="mt-1.5 truncate text-[10.5px] font-semibold text-muted-foreground">
+									{label}
+								</dt>
+							</div>
 						</div>
-					</div>
-				))}
+					))}
+				</dl>
 			</section>
 
 			{/* 1. School Courses Horizontal Row — Video Lesson Card Design */}
@@ -366,34 +330,34 @@ export default async function HomeContent({
 			{/* Offline Mobile App Highlight */}
 			<section className="py-16 sm:py-22">
 				<div className="mx-auto grid max-w-[1320px] items-center gap-12 px-4 sm:px-6 lg:grid-cols-2 lg:gap-20 lg:px-8">
-					<div className="relative mx-auto w-full max-w-lg rounded-[30px] bg-[#e9e2ff] p-5 sm:p-8">
-						<div className="absolute -start-3 -top-5 flex size-20 items-center justify-center rounded-[26px] bg-[#b7f486] text-[#23304a] shadow-lg shadow-[#273953]/10">
+					<div className="home-frame relative mx-auto w-full max-w-lg p-5 sm:p-8">
+						<div className="absolute -start-3 -top-5 flex size-20 items-center justify-center rounded-[26px] bg-[#e7a93c] text-[#2b1d05] shadow-[0_20px_40px_-24px_rgba(90,60,10,0.7)]">
 							<CloudDownload className="size-9" />
 						</div>
 
-						<div className="rounded-[25px] border border-white/65 bg-white p-5 shadow-[0_24px_50px_-31px_rgba(40,32,96,.35)] sm:p-7">
-							<div className="flex items-center justify-between border-b border-slate-100 pb-4">
-								<span className="flex items-center gap-2 text-sm font-extrabold text-[#19243b]">
-									<WifiOff className="size-5 text-[#6a4bd4]" />
+						<div className="rounded-[25px] border border-border bg-card p-5 shadow-[0_24px_50px_-38px_rgba(50,42,28,0.6)] sm:p-7">
+							<div className="flex items-center justify-between border-b border-border pb-4">
+								<span className="flex items-center gap-2 text-sm font-extrabold text-foreground">
+									<WifiOff className="size-5 text-primary" />
 
 									{t("offline.badgeLabel")}
 								</span>
 
-								<span className="size-2 rounded-full bg-[#57d4a7]" />
+								<span className="size-2 rounded-full bg-primary" />
 							</div>
 
 							{offlineModules.map((key, index) => (
 								<div
 									key={key}
-									className="mt-4 flex items-center gap-3 rounded-2xl bg-[#f8f7fd] p-3"
+									className="mt-4 flex items-center gap-3 rounded-2xl bg-muted/70 p-3"
 								>
 									<span
 										className={`flex size-10 items-center justify-center rounded-xl ${
 											index === 0
-												? "bg-[#e6ddff] text-violet-600"
+												? "bg-primary/10 text-primary"
 												: index === 1
-													? "bg-[#dcf5e7] text-emerald-600"
-													: "bg-[#ffe7d8] text-orange-600"
+													? "bg-[#e7a93c]/18 text-[#a9761c] dark:text-[#f0bd6a]"
+													: "bg-[#c2674a]/12 text-[#a8543a] dark:text-[#e08c6e]"
 										}`}
 									>
 										{index === 0 ? (
@@ -405,18 +369,18 @@ export default async function HomeContent({
 										)}
 									</span>
 
-									<span className="flex-1 text-xs font-bold text-slate-700">
+									<span className="flex-1 text-xs font-bold text-foreground">
 										{t(`app.${key}.title`)}
 									</span>
 
-									<Check className="size-4 text-emerald-600" />
+									<Check className="size-4 text-primary" />
 								</div>
 							))}
 						</div>
 					</div>
 
 					<div>
-						<span className="inline-flex rounded-full bg-[#eef9ec] px-3 py-1.5 text-[11px] font-bold text-[#297b58]">
+						<span className="inline-flex rounded-full border border-primary/18 bg-primary/7 px-3 py-1.5 text-[11px] font-extrabold text-primary">
 							{t("showcase.offlineLabel")}
 						</span>
 
@@ -424,14 +388,14 @@ export default async function HomeContent({
 							{t("offline.heading")}
 						</h2>
 
-						<p className="mt-4 max-w-lg text-sm leading-8 text-slate-500 dark:text-slate-400">
+						<p className="mt-4 max-w-lg text-sm leading-8 text-muted-foreground">
 							{t("offline.subtitle")}
 						</p>
 
 						<div className="mt-7 space-y-5">
 							{offlinePoints.map((num) => (
 								<div key={num} className="flex items-start gap-3">
-									<span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-[#e8f7e7] text-emerald-700">
+									<span className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
 										<Check className="size-4" />
 									</span>
 
@@ -440,7 +404,7 @@ export default async function HomeContent({
 											{t(`offline.point${num}Title`)}
 										</h3>
 
-										<p className="mt-1 text-xs leading-6 text-slate-500 dark:text-slate-400">
+										<p className="mt-1 text-xs leading-6 text-muted-foreground">
 											{t(`offline.point${num}Desc`)}
 										</p>
 									</div>
@@ -452,7 +416,7 @@ export default async function HomeContent({
 							href={serverEnv.app.playStoreUrl}
 							target="_blank"
 							rel="noopener noreferrer"
-							className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-[#17233a] px-5 py-3 text-xs font-bold text-white transition hover:bg-[#293c5e]"
+							className="mt-8 inline-flex items-center gap-2 rounded-2xl bg-foreground px-5 py-3 text-xs font-bold text-background transition hover:opacity-90"
 						>
 							<Play className="size-4" />
 							{t("download.getItOn")} Google Play
@@ -461,53 +425,66 @@ export default async function HomeContent({
 				</div>
 			</section>
 
-			{/* Educators */}
+			{/* Educators — three framed, numbered cards */}
 			<section
 				id="educators"
 				className="mx-auto max-w-[1320px] px-4 py-14 sm:px-6 lg:px-8 lg:py-22"
 			>
-				<div className="mx-auto mb-10 max-w-2xl text-center">
-					<span className="section-kicker">{t("showcase.educatorLabel")}</span>
+				<div className="mb-9 flex flex-col gap-4 border-b border-border/70 pb-6 sm:flex-row sm:items-end sm:justify-between">
+					<div className="max-w-xl">
+						<span className="studio-index">{t("showcase.educatorLabel")}</span>
 
-					<h2 className="section-title mt-4 text-center">
-						{t("educators.heading")}
-					</h2>
+						<h2 className="mt-3 text-2xl font-black leading-[1.5] tracking-tight sm:text-[2rem]">
+							{t("educators.heading")}
+						</h2>
 
-					<p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-slate-500 dark:text-slate-400">
-						{t("educators.subtitle")}
-					</p>
+						<p className="mt-2 text-sm leading-7 text-muted-foreground">
+							{t("educators.subtitle")}
+						</p>
+					</div>
+
+					<span className="hidden shrink-0 items-center gap-2 rounded-full border border-border bg-card px-3.5 py-2 text-[10px] font-extrabold tracking-[0.16em] text-muted-foreground sm:inline-flex">
+						01 — 03
+					</span>
 				</div>
 
 				<div className="grid gap-5 lg:grid-cols-3">
 					{roles.map(
-						({ icon: Icon, title, description, feature, cta, href, tint }) => (
-							<div key={title} className="soft-card flex flex-col p-6 sm:p-7">
-								<span
-									className={`flex size-14 items-center justify-center rounded-[20px] ${tint}`}
-								>
-									<Icon className="size-7" />
-								</span>
+						(
+							{ icon: Icon, title, description, feature, cta, href, tint },
+							i
+						) => (
+							<div key={title} className="studio-card p-5 sm:p-6">
+								<div className="flex items-start justify-between">
+									<span
+										className={`flex size-12 items-center justify-center rounded-xl ${tint}`}
+									>
+										<Icon className="size-6" />
+									</span>
 
-								<h3 className="mt-6 text-lg font-extrabold text-[#19243b] dark:text-slate-100">
+									<span className="text-[11px] font-black tracking-[0.2em] text-muted-foreground/70">
+										{String(i + 1).padStart(2, "0")}
+									</span>
+								</div>
+
+								<h3 className="mt-5 text-lg font-extrabold text-foreground">
 									{title}
 								</h3>
 
-								<p className="mt-3 flex-1 text-xs leading-7 text-slate-500 dark:text-slate-400">
+								<p className="mt-2.5 flex-1 border-t border-dashed border-border/80 pt-2.5 text-xs leading-7 text-muted-foreground">
 									{description}
 								</p>
 
-								<p className="mt-4 flex items-center gap-2 text-[11px] font-bold text-emerald-700 dark:text-emerald-400">
-									<Check className="size-4" />
-
+								<p className="mt-4 flex items-center gap-2 text-[11px] font-bold text-primary">
+									<Check className="size-3.5" />
 									{feature}
 								</p>
 
 								<Link
 									href={href}
-									className="mt-6 inline-flex items-center justify-between rounded-2xl border border-slate-200 px-4 py-3 text-xs font-bold text-[#19243b] transition hover:border-violet-300 hover:bg-violet-50 dark:border-white/10 dark:text-slate-100 dark:hover:border-violet-400 dark:hover:bg-violet-400/10"
+									className="mt-5 inline-flex items-center justify-between rounded-xl bg-muted/70 px-4 py-2.5 text-xs font-bold text-foreground transition hover:bg-primary hover:text-primary-foreground"
 								>
 									{cta}
-
 									<Arrow className="size-4" />
 								</Link>
 							</div>
@@ -518,38 +495,37 @@ export default async function HomeContent({
 
 			{/* Final CTA */}
 			<section className="mx-auto max-w-[1320px] px-4 pb-20 sm:px-6 lg:px-8 lg:pb-24">
-				<div className="relative isolate overflow-hidden rounded-[30px] bg-[radial-gradient(circle_at_80%_15%,#413c82,transparent_42%),linear-gradient(130deg,#141f34,#222a46)] px-6 py-12 text-center text-white sm:px-10 sm:py-16">
-					<div
-						aria-hidden="true"
-						className="pointer-events-none absolute -start-16 -top-28 size-72 rounded-full border-[45px] border-white/[.035]"
-					/>
+				<div className="home-cta-panel px-6 py-12 text-center sm:px-10 sm:py-16">
+					<div className="relative z-10">
+						<span className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-white/15 bg-white/[.07]">
+							<Award className="size-7 text-[#f0bd6a]" />
+						</span>
 
-					<Award className="mx-auto size-9 text-[#b7f486]" />
+						<h2 className="mx-auto mt-5 max-w-2xl text-2xl font-extrabold leading-[1.5] sm:text-3xl">
+							{t("showcase.ctaHeading")}
+						</h2>
 
-					<h2 className="mx-auto mt-5 max-w-2xl text-2xl font-extrabold leading-[1.5] sm:text-3xl">
-						{t("showcase.ctaHeading")}
-					</h2>
+						<p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-white/65">
+							{t("showcase.ctaDescription")}
+						</p>
 
-					<p className="mx-auto mt-3 max-w-xl text-sm leading-7 text-white/60">
-						{t("showcase.ctaDescription")}
-					</p>
+						<div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
+							<Link
+								href={routes.courses.page()}
+								className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl bg-[#f0bd6a] px-6 text-sm font-black text-[#2b1d05] shadow-[0_16px_30px_-20px_rgba(0,0,0,0.7)] transition hover:-translate-y-0.5 hover:bg-[#f6ca83]"
+							>
+								{t("showcase.previewCta")}
 
-					<div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
-						<Link
-							href={routes.courses.page()}
-							className="button-primary bg-[#b7f486] text-[#17233a] shadow-black/20 hover:bg-[#c9f8a2] hover:shadow-primary/25"
-						>
-							{t("showcase.previewCta")}
+								<Arrow className="size-4" />
+							</Link>
 
-							<Arrow className="size-4" />
-						</Link>
-
-						<Link
-							href={routes.courses.page()}
-							className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-white/20 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
-						>
-							{t("showcase.ctaSecondary")}
-						</Link>
+							<Link
+								href={routes.courses.page()}
+								className="inline-flex min-h-12 items-center justify-center gap-2 rounded-2xl border border-white/20 px-6 py-3 text-sm font-bold text-white transition hover:bg-white/10"
+							>
+								{t("showcase.ctaSecondary")}
+							</Link>
+						</div>
 					</div>
 				</div>
 			</section>

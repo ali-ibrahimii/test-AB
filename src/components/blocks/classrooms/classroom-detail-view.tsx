@@ -16,6 +16,7 @@ import {
 import { useLocale, useTranslations } from "next-intl";
 import { useQueryState } from "nuqs";
 import * as React from "react";
+import { PageHeader } from "@/components/blocks/dashboard-ui";
 import { formatRelativeTime } from "@/components/blocks/notifications/utils";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
@@ -251,14 +252,11 @@ export function ClassroomDetailView({ classroomId }: { classroomId: string }) {
 
 	return (
 		<div className="flex flex-col gap-6">
-			<div>
-				<h1 className="text-xl font-bold">{classroom.name}</h1>
-				{classroom.description && (
-					<p className="mt-0.5 text-sm text-muted-foreground">
-						{classroom.description}
-					</p>
-				)}
-			</div>
+			<PageHeader
+				icon={GraduationCapIcon}
+				title={classroom.name}
+				description={classroom.description ?? undefined}
+			/>
 
 			<Tabs
 				value={activeTab ?? "resources"}

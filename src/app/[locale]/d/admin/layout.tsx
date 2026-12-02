@@ -200,7 +200,7 @@ export default async function AdminLayout({
 				user={user ?? undefined}
 				className="text-sidebar-foreground [--sidebar:oklch(0.13_0.04_237)] [--sidebar-foreground:oklch(0.92_0.01_237)] [--sidebar-accent:oklch(0.21_0.04_237)] [--sidebar-accent-foreground:oklch(0.97_0.01_237)] [--sidebar-border:oklch(1_0_0/0.08)] [--sidebar-primary:oklch(0.67_0.18_250)] [--sidebar-primary-foreground:oklch(0.97_0.01_250)] [--sidebar-muted-foreground:oklch(0.65_0.02_237)]"
 			/>
-			<SidebarInset>
+			<SidebarInset className="min-h-0">
 				<DashboardTopbar
 					actions={
 						<>

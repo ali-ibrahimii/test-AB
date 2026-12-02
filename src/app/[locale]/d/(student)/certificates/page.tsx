@@ -1,6 +1,11 @@
 import { Award, BookOpen, CalendarDays, ShieldCheck } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { CertificateClaim } from "@/components/blocks/course";
+import {
+	EmptyPanel,
+	PageHeader,
+	PageShell,
+} from "@/components/blocks/dashboard-ui";
 import { Button } from "@/components/ui/button";
 import { Link } from "@/i18n/navigation";
 import { routes } from "@/lib/routes";
@@ -35,14 +40,13 @@ export default async function MyCertificatesPage({
 	);
 
 	return (
-		<div className="mx-auto flex w-full max-w-5xl flex-col gap-7 p-5 sm:p-8">
-			<div>
-				<h1 className="flex items-center gap-2 text-2xl font-bold">
-					<Award className="size-7 text-primary" />
-					{t("title")}
-				</h1>
-				<p className="mt-2 text-sm text-muted-foreground">{t("description")}</p>
-			</div>
+		<PageShell className="max-w-6xl">
+			<PageHeader
+				icon={Award}
+				title={t("title")}
+				description={t("description")}
+			/>
+
 			{error ? (
 				<div
 					role="alert"
@@ -51,61 +55,92 @@ export default async function MyCertificatesPage({
 					{t("loadError")}
 				</div>
 			) : !certificates?.length ? (
-				<div className="flex flex-col items-center gap-3 rounded-2xl border border-dashed bg-card px-6 py-16 text-center">
-					<Award className="size-12 text-primary/40" />
-					<h2 className="font-semibold">{t("emptyTitle")}</h2>
-					<p className="max-w-md text-sm text-muted-foreground">
-						{t("emptyDescription")}
-					</p>
-					<Button asChild variant="outline" className="mt-2">
-						<Link href={routes.d.myCourses.page()}>
-							<BookOpen className="size-4" />
-							{t("browseCourses")}
-						</Link>
-					</Button>
-				</div>
+				<EmptyPanel
+					icon={Award}
+					title={t("emptyTitle")}
+					description={t("emptyDescription")}
+					action={
+						<Button asChild variant="outline" className="rounded-full">
+							<Link href={routes.d.myCourses.page()}>
+								<BookOpen className="size-4" />
+								{t("browseCourses")}
+							</Link>
+						</Button>
+					}
+				/>
 			) : (
-				<div className="grid gap-4 md:grid-cols-2">
+				<div className="grid gap-5 md:grid-cols-2">
 					{certificates.map((certificate) => (
 						<article
 							key={certificate.id}
-							className="overflow-hidden rounded-2xl border bg-card shadow-sm"
+							className="overflow-hidden rounded-[1.5rem] border border-border/70 bg-card shadow-xs"
 						>
-							<div className="flex items-start gap-4 bg-[linear-gradient(120deg,#101a2c,#222340)] p-5 text-white">
-								<span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-white/10 text-[#b7f486]">
-									<Award className="size-6" />
-								</span>
-								<div className="min-w-0">
-									<p className="text-xs font-medium text-[#b7f486]">
-										{t("badge")}
-									</p>
-									<h2 className="mt-1 line-clamp-2 font-semibold">
-										{certificate.course_title}
-									</h2>
+							<div className="relative overflow-hidden bg-[linear-gradient(140deg,#0a241f_0%,#10302a_56%,#12332e_100%)] p-5 text-white">
+								<div
+									aria-hidden="true"
+									className="pointer-events-none absolute inset-0 opacity-[0.08]"
+									style={{
+										backgroundImage:
+											"radial-gradient(circle, #ffffff 1px, transparent 1px)",
+										backgroundSize: "22px 22px",
+									}}
+								/>
+								<div
+									aria-hidden="true"
+									className="pointer-events-none absolute -end-14 -top-16 size-40 rounded-full bg-[#e7a93c]/20 blur-2xl"
+								/>
+
+								<div className="relative flex items-start gap-3.5">
+									<span className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/15 bg-white/5 text-[#f0bd6a]">
+										<Award className="size-5" />
+									</span>
+									<div className="min-w-0 flex-1">
+										<p className="text-[10px] font-bold tracking-[0.18em] text-[#f0bd6a] uppercase">
+											{t("badge")}
+										</p>
+										<h2 className="mt-1 line-clamp-2 text-base leading-snug font-black">
+											{certificate.course_title}
+										</h2>
+									</div>
+									<ShieldCheck className="size-4 shrink-0 text-white/25" />
 								</div>
 							</div>
+
 							<div className="space-y-4 p-5">
-								<div className="flex items-center gap-2 text-sm text-muted-foreground">
-									<CalendarDays className="size-4" />
-									{t("issuedAt", {
-										date: dates.format(
-											new Date(certificate.issued_at ?? certificate.created_at)
-										),
-									})}
+								<div className="flex flex-wrap items-center gap-x-4 gap-y-2.5 text-xs text-muted-foreground">
+									<span className="inline-flex items-center gap-1.5">
+										<CalendarDays className="size-3.5" />
+										{t("issuedAt", {
+											date: dates.format(
+												new Date(
+													certificate.issued_at ?? certificate.created_at
+												)
+											),
+										})}
+									</span>
+									{certificate.verification_code ? (
+										<span className="inline-flex flex-wrap items-center gap-1.5">
+											<ShieldCheck className="size-3.5 text-emerald-600 dark:text-emerald-400" />
+											{t("code")}
+											<code
+												dir="ltr"
+												className="rounded-md bg-muted px-1.5 py-0.5 font-mono text-[11px] text-foreground select-all"
+											>
+												{certificate.verification_code}
+											</code>
+										</span>
+									) : null}
 								</div>
-								{certificate.verification_code && (
-									<div className="flex items-center gap-2 text-sm">
-										<ShieldCheck className="size-4 text-emerald-600" />
-										<span>{t("code")}</span>
-										<code className="select-all font-mono text-xs" dir="ltr">
-											{certificate.verification_code}
-										</code>
-									</div>
-								)}
-								<div className="flex flex-wrap gap-2 border-t pt-4">
+
+								<div className="flex flex-wrap items-center gap-2 border-t border-border/60 pt-4">
 									<CertificateClaim courseId={certificate.course_id} />
-									{certificate.verification_code && (
-										<Button asChild variant="outline" size="sm">
+									{certificate.verification_code ? (
+										<Button
+											asChild
+											variant="outline"
+											size="sm"
+											className="rounded-full"
+										>
 											<Link
 												href={routes.verify.code.page({
 													code: certificate.verification_code,
@@ -115,13 +150,13 @@ export default async function MyCertificatesPage({
 												{t("verify")}
 											</Link>
 										</Button>
-									)}
+									) : null}
 								</div>
 							</div>
 						</article>
 					))}
 				</div>
 			)}
-		</div>
+		</PageShell>
 	);
 }

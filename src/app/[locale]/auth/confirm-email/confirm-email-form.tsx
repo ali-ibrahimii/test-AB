@@ -1,17 +1,11 @@
 "use client";
 
+import { MailCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import z from "zod";
 
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import {
-	Card,
-	CardContent,
-	CardDescription,
-	CardHeader,
-	CardTitle,
-} from "@/components/ui/card";
 import { Field, FieldDescription, FieldGroup } from "@/components/ui/field";
 import { useAppForm } from "@/hooks/use-form";
 import { Link } from "@/i18n/navigation";
@@ -47,88 +41,91 @@ export function ConfirmEmailForm({
 
 	if (success) {
 		return (
-			<div className={cn("flex flex-col gap-6", className)} {...props}>
-				<Card>
-					<CardHeader className="text-center">
-						<CardTitle className="text-xl">
-							{t("common.successTitle")}
-						</CardTitle>
-						<CardDescription>
-							{t("confirmEmailPage.successBody")}
-						</CardDescription>
-					</CardHeader>
-				</Card>
+			<div className={cn("mx-auto w-full max-w-lg", className)} {...props}>
+				<section className="auth-spread p-7 text-center sm:p-9">
+					<div className="mx-auto flex size-14 items-center justify-center rounded-2xl border border-primary/20 bg-primary/10 text-primary">
+						<MailCheck className="size-7" aria-hidden="true" />
+					</div>
+					<h1 className="auth-title mt-5 text-foreground">
+						{t("common.successTitle")}
+					</h1>
+					<p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-muted-foreground">
+						{t("confirmEmailPage.successBody")}
+					</p>
+					<p className="mt-6 text-sm">
+						<Link
+							href={routes.auth.login.page()}
+							className="font-semibold text-primary underline-offset-4 hover:underline"
+						>
+							{t("header.resetPassword.linkText")}
+						</Link>
+					</p>
+				</section>
 			</div>
 		);
 	}
 
 	return (
-		<div className={cn("flex flex-col gap-6", className)} {...props}>
-			<Card>
-				<CardHeader className="text-center">
-					<CardTitle className="text-xl">
+		<div className={cn("mx-auto w-full max-w-lg", className)} {...props}>
+			<section className="auth-spread p-6 sm:p-9">
+				<div className="studio-rule mb-6" />
+				<header className="mb-6">
+					<h1 className="auth-title text-foreground">
 						{t("confirmEmailPage.title")}
-					</CardTitle>
-					<CardDescription>{t("confirmEmailPage.subtitle")}</CardDescription>
-				</CardHeader>
-				<CardContent>
-					<form.AppForm>
-						<form
-							onSubmit={(e) => {
-								e.preventDefault();
-								e.stopPropagation();
-								form.handleSubmit();
-							}}
-						>
-							<FieldGroup>
-								<form.AppField
-									name="email"
-									validators={{ onBlur: z.email(t("validation.invalidEmail")) }}
-								>
-									{(field) => (
-										<field.TextField
-											label={t("common.emailLabel")}
-											placeholder={t("common.emailPlaceholder")}
-											type="email"
-											autoComplete="email"
-											description={t("confirmEmailPage.emailHint")}
-										/>
-									)}
-								</form.AppField>
+					</h1>
+					<p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+						{t("confirmEmailPage.subtitle")}
+					</p>
+				</header>
 
-								{serverError && (
-									<Alert variant="destructive">
-										<AlertDescription>{serverError}</AlertDescription>
-									</Alert>
+				<form.AppForm>
+					<form
+						onSubmit={(e) => {
+							e.preventDefault();
+							e.stopPropagation();
+							form.handleSubmit();
+						}}
+					>
+						<FieldGroup>
+							<form.AppField
+								name="email"
+								validators={{ onBlur: z.email(t("validation.invalidEmail")) }}
+							>
+								{(field) => (
+									<field.TextField
+										label={t("common.emailLabel")}
+										placeholder={t("common.emailPlaceholder")}
+										type="email"
+										autoComplete="email"
+										description={t("confirmEmailPage.emailHint")}
+									/>
 								)}
+							</form.AppField>
 
-								<Field>
-									<form.SubmitButton className="w-full">
-										{t("confirmEmailPage.submit")}
-									</form.SubmitButton>
-									<FieldDescription className="text-center">
-										{t("header.resetPassword.prompt")}{" "}
-										<Link href={routes.auth.login.page()}>
-											{t("header.resetPassword.linkText")}
-										</Link>
-									</FieldDescription>
-								</Field>
-							</FieldGroup>
-						</form>
-					</form.AppForm>
-				</CardContent>
-			</Card>
+							{serverError && (
+								<Alert variant="destructive">
+									<AlertDescription>{serverError}</AlertDescription>
+								</Alert>
+							)}
 
-			<FieldDescription className="px-6 text-center">
-				{t.rich("footer.agreeToTerms", {
-					termsLink: (chunks) => (
-						<Link href={routes.termsOfUse.page()}>{chunks}</Link>
-					),
-					privacyLink: (chunks) => (
-						<Link href={routes.privacyPolicy.page()}>{chunks}</Link>
-					),
-				})}
-			</FieldDescription>
+							<Field>
+								<form.SubmitButton className="button-primary min-h-12 w-full rounded-xl text-sm font-bold">
+									{t("confirmEmailPage.submit")}
+								</form.SubmitButton>
+								<FieldDescription className="text-center">
+									{t("header.resetPassword.prompt")}{" "}
+									<Link
+										href={routes.auth.login.page()}
+										className="font-semibold text-primary underline-offset-4 hover:underline"
+									>
+										{t("header.resetPassword.linkText")}
+									</Link>
+								</FieldDescription>
+							</Field>
+						</FieldGroup>
+					</form>
+				</form.AppForm>
+			</section>
 		</div>
 	);
 }

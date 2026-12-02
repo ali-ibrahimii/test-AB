@@ -1,5 +1,7 @@
+import { Bookmark } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { BookmarksCatalog } from "@/components/blocks/bookmarks";
+import { PageHeader, PageShell } from "@/components/blocks/dashboard-ui";
 import { BaseParams } from "@/types/common.types";
 
 export default async function BookmarksPage({
@@ -13,15 +15,14 @@ export default async function BookmarksPage({
 	const t = await getTranslations("bookmarks");
 
 	return (
-		<div className="flex flex-col gap-6 p-6">
-			<div>
-				<h1 className="text-xl font-bold">{t("title")}</h1>
-				<p className="mt-0.5 text-sm text-muted-foreground">
-					{t("description")}
-				</p>
-			</div>
+		<PageShell>
+			<PageHeader
+				icon={Bookmark}
+				title={t("title")}
+				description={t("description")}
+			/>
 
 			<BookmarksCatalog />
-		</div>
+		</PageShell>
 	);
 }

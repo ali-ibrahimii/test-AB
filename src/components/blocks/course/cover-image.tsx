@@ -1,6 +1,6 @@
 import Image from "next/image";
 
-import { isNextImageSafe } from "./cover.utils";
+import { coverPlaceholderClass, isNextImageSafe } from "./cover.utils";
 
 /**
  * Fill-mode cover image that can never crash on a foreign host: URLs from
@@ -20,6 +20,15 @@ export function CoverFillImage({
 	className?: string;
 	priority?: boolean;
 }) {
+	if (!src) {
+		return (
+			<div
+				aria-hidden="true"
+				className={`${coverPlaceholderClass(alt)} ${className ?? ""}`}
+			/>
+		);
+	}
+
 	if (!isNextImageSafe(src)) {
 		return (
 			<img

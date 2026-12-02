@@ -3,7 +3,7 @@
 import { AlertTriangleIcon, ShieldCheckIcon, UserIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
-
+import { PageHeader } from "@/components/blocks/dashboard-ui";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { CurrentUser } from "@/lib/auth/types";
 import { AccountDangerZone } from "./account-danger-zone";
@@ -18,16 +18,12 @@ export function AccountView({ user }: AccountViewProps) {
 	const t = useTranslations("account");
 
 	return (
-		<div className="container max-w-4xl mx-auto space-y-8 p-4 md:p-8">
-			{/* Page Header */}
-			<div className="space-y-1">
-				<h1 className="text-2xl font-bold tracking-tight text-foreground md:text-3xl">
-					{t("title")}
-				</h1>
-				<p className="text-muted-foreground text-sm md:text-base">
-					{t("subtitle")}
-				</p>
-			</div>
+		<div className="container mx-auto max-w-4xl space-y-8 p-4 md:p-8">
+			<PageHeader
+				icon={UserIcon}
+				title={t("title")}
+				description={t("subtitle")}
+			/>
 
 			{/* Account Tabs */}
 			<Tabs defaultValue="profile" className="space-y-6">

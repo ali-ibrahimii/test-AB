@@ -1285,7 +1285,10 @@
 			"instructorSignup": "Instructor signup",
 			"schoolSignup": "School signup",
 			"privacy": "Privacy Policy",
-			"terms": "Terms of Use"
+			"terms": "Terms of Use",
+			"tagline": "Offline-first learning for every student in Afghanistan — from school to Kankor.",
+			"collaborate": "Work with us",
+			"legal": "Legal"
 		},
 		"coursesMenu": {
 			"eyebrow": "Find your next course",
@@ -1852,10 +1855,10 @@
 			"visibilityDescription": "Should this course be visible to all students?",
 			"coverLabel": "Course card image",
 			"coverHint": "Click to upload the cover image, or drop a file here",
-			"coverFormats": "JPG, PNG, WebP or AVIF up to {max}MB — saved to Cloudflare once the course exists",
+			"coverFormats": "JPG, PNG, WebP or AVIF up to {max}MB",
 			"coverInvalidType": "This file type is not supported",
 			"coverTooLarge": "Image is larger than {max}",
-			"coverUploaded": "Course image saved to Cloudflare",
+			"coverUploaded": "Course image saved",
 			"coverFailed": "The course was created but the image upload failed — retry from the edit dialog",
 			"moreDetails": "More course details",
 			"moreDetailsHint": "These appear on the public course page and in search results.",
@@ -1892,7 +1895,7 @@
 			"save": "Save Changes",
 			"saving": "Saving…",
 			"saved": "Course details updated.",
-			"coverLabel": "Course card image (Cloudflare)"
+			"coverLabel": "Course card image"
 		},
 		"header": {
 			"back": "Back to courses",
@@ -1914,7 +1917,8 @@
 		"tree": {
 			"title": "Curriculum",
 			"emptyTitle": "No modules yet",
-			"emptyDescription": "Add your first module to start building."
+			"emptyDescription": "Add your first module to start building.",
+			"resizePanel": "Resize curriculum panel"
 		},
 		"module": {
 			"add": "Add Module",
@@ -2079,13 +2083,12 @@
 		"upload": "Upload image",
 		"replace": "Replace image",
 		"remove": "Remove image",
-		"uploaded": "Image saved to Cloudflare",
+		"uploaded": "Image saved",
 		"removed": "Image removed",
 		"uploadFailed": "Image upload failed",
 		"finalizing": "Saving…",
 		"invalidType": "This file type is not supported",
 		"tooLarge": "Image is larger than {max}",
-		"storedInR2": "Stored in Cloudflare R2",
 		"notConfigured": "Image storage is not configured on the server, so image upload is unavailable.",
 		"notAuthorized": "You are not allowed to upload images for this course or school.",
 		"permissionCheckFailed": "Could not verify image upload permission; please try again.",
@@ -2635,7 +2638,6 @@
 					"id": "besmillah-ibrhimi",
 					"name": "Besmillah Ibrhimi",
 					"role": "CEO & Founder",
-					"imageUrl": "/team-ali.png",
 					"email": "besmillah@abzarkonkur.com",
 					"phone": "+93 700 123 456",
 					"location": "Kabul, Afghanistan",
@@ -2660,7 +2662,6 @@
 					"id": "fatema-ahmadi",
 					"name": "Fatema Ahmadi",
 					"role": "CTO",
-					"imageUrl": "/team-nilo.png",
 					"email": "fatema@abzarkonkur.com",
 					"phone": "+93 700 123 456",
 					"shortBio": "Fatema leads our engineering team and architects scalable systems for millions of learners.",
@@ -2684,7 +2685,6 @@
 					"id": "nadia-rahimi",
 					"name": "Nadia Rahimi",
 					"role": "Product Lead",
-					"imageUrl": "/team-sara.jpg",
 					"email": "nadia@abzarkankor.com",
 					"phone": "+93 700 123 456",
 					"shortBio": "Nadia combines creativity with user research to build simple, delightful learning experiences.",
@@ -3336,6 +3336,7 @@
 				"creditBalance": "Credit balance"
 			},
 			"continueLearning": "Continue Learning",
+			"progress": "Course progress",
 			"resume": "Resume",
 			"noActiveCourse": "No course in progress",
 			"noActiveCourseSubtitle": "Enroll in a course to start learning.",
@@ -4479,6 +4480,11 @@
 		"detail": {
 			"backToAll": "All roadmaps",
 			"trackLabel": "Learning path",
+			"progress": "Your progress",
+			"progressValue": "{completed} of {total} courses completed",
+			"completed": "Completed",
+			"inProgress": "In progress",
+			"notStarted": "Not started",
 			"stepNumber": "Step {number}",
 			"openCourse": "Open course",
 			"emptyItems": "No courses have been added to this roadmap yet."
@@ -4511,6 +4517,10 @@
 		"decks": {
 			"badge": "Smart flashcards",
 			"chips": ["Active recall", "Quick review", "Remember more"]
+		},
+		"quizzes": {
+			"badge": "Practice exams",
+			"chips": ["Kankor prep", "Timed practice", "Instant feedback"]
 		},
 		"libraries": {
 			"badge": "Your study library",
@@ -4595,7 +4605,11 @@
 		"socialSubtitle": "Memory-heavy subjects organised with timelines, maps and a revision routine.",
 		"examBadge": "Exam readiness",
 		"examTitle": "Test technique and mock exams",
-		"examSubtitle": "Elimination method, time management and a full simulation of exam day."
+		"examSubtitle": "Elimination method, time management and a full simulation of exam day.",
+		"tabGeneral": "General skills",
+		"generalBadge": "Life and professional skills",
+		"generalTitle": "Programming, art, cooking, sewing and more",
+		"generalSubtitle": "Practical courses for learning new skills, beyond the school curriculum."
 	},
 	"content": {
 		"schoolHub": {

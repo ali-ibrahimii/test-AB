@@ -957,3 +957,593 @@
 .prose table {
 	width: 100%;
 }
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Public site theme — «سپروس و زعفران» (Spruce & Saffron)
+   A warm, editorial palette scoped to the marketing site only; the
+   dashboard keeps the violet product tokens defined above.
+   ───────────────────────────────────────────────────────────────────────── */
+
+.site-theme {
+	--background: #faf6ee;
+	--foreground: #23201b;
+	--card: #ffffff;
+	--card-foreground: #23201b;
+	--popover: #ffffff;
+	--popover-foreground: #23201b;
+	--primary: #0f5f55;
+	--primary-foreground: #f8fbf9;
+	--secondary: #efe7d9;
+	--secondary-foreground: #3b352c;
+	--muted: #f3ede2;
+	--muted-foreground: #6d6659;
+	--accent: #e7a93c;
+	--accent-foreground: #35260a;
+	--destructive: #b4462f;
+	--border: #e8e0d0;
+	--input: #e2d9c8;
+	--ring: #0f5f55;
+	--chart-1: #0f5f55;
+	--chart-2: #c2674a;
+	--chart-3: #e7a93c;
+	--chart-4: #8caf9e;
+	--chart-5: #3f6b8c;
+	--sidebar-primary: #0f5f55;
+	--sidebar-ring: #0f5f55;
+	--site-teal: #0f5f55;
+	--site-teal-soft: #e3efe9;
+	--site-saffron: #e7a93c;
+	--site-clay: #c2674a;
+	--site-sage: #8caf9e;
+	--site-dusk: #3f6b8c;
+}
+
+.dark .site-theme {
+	--background: #141a18;
+	--foreground: #f2ece1;
+	--card: #1c2422;
+	--card-foreground: #f2ece1;
+	--popover: #1c2422;
+	--popover-foreground: #f2ece1;
+	--primary: #79c7b6;
+	--primary-foreground: #0c1f1c;
+	--secondary: #232c29;
+	--secondary-foreground: #e9e2d6;
+	--muted: #1f2725;
+	--muted-foreground: #a8a294;
+	--accent: #f0bd6a;
+	--accent-foreground: #2b1d05;
+	--destructive: #e08c6e;
+	--border: rgba(255, 255, 255, 0.1);
+	--input: rgba(255, 255, 255, 0.14);
+	--ring: #79c7b6;
+	--chart-1: #79c7b6;
+	--chart-2: #e08c6e;
+	--chart-3: #f0bd6a;
+	--chart-4: #a9c8b8;
+	--chart-5: #8fb4d4;
+	--site-teal: #79c7b6;
+	--site-teal-soft: rgba(121, 199, 182, 0.12);
+	--site-saffron: #f0bd6a;
+	--site-clay: #e08c6e;
+	--site-sage: #a9c8b8;
+	--site-dusk: #8fb4d4;
+}
+
+.site-theme .site-header {
+	border-bottom: 1px solid color-mix(in oklab, var(--border) 80%, transparent);
+	background: color-mix(in oklab, var(--background) 84%, transparent);
+	box-shadow: 0 10px 30px -28px rgba(40, 33, 22, 0.55);
+}
+
+.site-theme .soft-card {
+	border-color: var(--border);
+	border-radius: 1.5rem;
+	background: var(--card);
+	box-shadow: 0 16px 42px -36px rgba(50, 42, 28, 0.5);
+}
+
+.site-theme .section-kicker {
+	border-color: color-mix(in oklab, var(--primary) 18%, transparent);
+	background: color-mix(in oklab, var(--primary) 7%, transparent);
+	color: var(--primary);
+	font-weight: 800;
+}
+
+.site-theme .button-primary {
+	border-radius: 1rem;
+	box-shadow: 0 14px 26px -18px
+		color-mix(in oklab, var(--primary) 70%, transparent);
+	background: var(--primary);
+	color: var(--primary-foreground);
+}
+
+.site-theme .button-primary:hover {
+	background: color-mix(in oklab, var(--primary) 88%, #000);
+}
+
+/* Warm, paper-like hero panel with soft organic light */
+.home-hero {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	border: 1px solid var(--border);
+	border-radius: 2rem;
+	background:
+		radial-gradient(
+			circle at 90% -14%,
+			rgba(231, 169, 60, 0.26),
+			transparent 26rem
+		),
+		radial-gradient(
+			circle at 4% 112%,
+			rgba(15, 95, 85, 0.16),
+			transparent 28rem
+		),
+		linear-gradient(155deg, #fdfaf3 0%, #f8f2e6 56%, #f4ecdd 100%);
+	box-shadow: 0 34px 80px -62px rgba(48, 40, 26, 0.7);
+	margin: 0.25rem 0 0;
+}
+
+.dark .home-hero {
+	background:
+		radial-gradient(
+			circle at 90% -14%,
+			rgba(240, 189, 106, 0.16),
+			transparent 26rem
+		),
+		radial-gradient(
+			circle at 4% 112%,
+			rgba(121, 199, 182, 0.16),
+			transparent 28rem
+		),
+		linear-gradient(155deg, #17211e 0%, #141c1a 58%, #121917 100%);
+	box-shadow: 0 34px 80px -58px rgba(0, 0, 0, 0.85);
+}
+
+.home-hero::before {
+	position: absolute;
+	z-index: 0;
+	inset: 0;
+	background-image: radial-gradient(
+		color-mix(in oklab, var(--foreground) 22%, transparent) 0.7px,
+		transparent 0.7px
+	);
+	background-size: 22px 22px;
+	content: "";
+	opacity: 0.22;
+	mask-image: radial-gradient(ellipse at 32% 18%, #000, transparent 68%);
+	pointer-events: none;
+}
+
+/* Two-tone accent used inside the hero headline */
+.home-highlight {
+	background: linear-gradient(100deg, #0f5f55 4%, #2c7c6b 52%, #c2674a 96%);
+	background-clip: text;
+	color: transparent;
+	-webkit-background-clip: text;
+}
+
+.dark .home-highlight {
+	background: linear-gradient(100deg, #a8dccf 4%, #79c7b6 48%, #f0bd6a 96%);
+	background-clip: text;
+	color: transparent;
+	-webkit-background-clip: text;
+}
+
+/* Deep spruce closing panel */
+.home-cta-panel {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	border: 1px solid rgba(255, 255, 255, 0.08);
+	border-radius: 2rem;
+	background:
+		radial-gradient(
+			circle at 82% 8%,
+			rgba(231, 169, 60, 0.22),
+			transparent 22rem
+		),
+		radial-gradient(
+			circle at 6% 108%,
+			rgba(140, 175, 158, 0.18),
+			transparent 24rem
+		),
+		linear-gradient(135deg, #0c322c 0%, #0f3d35 52%, #163a37 100%);
+	color: #f6f2e9;
+	box-shadow: 0 30px 70px -46px rgba(9, 40, 35, 0.8);
+}
+
+.home-cta-panel::after {
+	position: absolute;
+	z-index: 0;
+	inset-block-start: -7rem;
+	inset-inline-start: -5rem;
+	width: 18rem;
+	height: 18rem;
+	border: 2.5rem solid rgba(255, 255, 255, 0.04);
+	border-radius: 999px;
+	content: "";
+	pointer-events: none;
+}
+
+/* Gentle framed band behind the offline app mock-up */
+.home-frame {
+	border-radius: 2rem;
+	background:
+		radial-gradient(
+			circle at 80% 10%,
+			rgba(231, 169, 60, 0.18),
+			transparent 14rem
+		),
+		color-mix(in oklab, var(--primary) 8%, var(--background));
+	border: 1px solid color-mix(in oklab, var(--primary) 14%, transparent);
+}
+
+.dark .home-frame {
+	background:
+		radial-gradient(
+			circle at 80% 10%,
+			rgba(240, 189, 106, 0.1),
+			transparent 14rem
+		),
+		color-mix(in oklab, var(--primary) 8%, #171e1c);
+}
+
+/* ─────────────────────────────────────────────────────────────────────────
+   Public «Studio» layer — hand-set editorial heroes and framed cards,
+   shared by every marketing page (home, about, courses, catalogues,
+   roadmaps). Scoped to .site-theme so the dashboard is untouched.
+   ───────────────────────────────────────────────────────────────────────── */
+
+/* ── 1. Hero shell ─────────────────────────────────────────────────────── */
+
+.studio-hero {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	border: 1px solid var(--border);
+	border-radius: 1.9rem;
+	background:
+		radial-gradient(
+			circle at 92% -18%,
+			color-mix(in oklab, var(--accent) 24%, transparent),
+			transparent 22rem
+		),
+		linear-gradient(168deg, #fdfaf3 0%, #f7f1e4 60%, #f2eada 100%);
+	box-shadow: 0 30px 70px -62px rgba(48, 40, 26, 0.8);
+}
+
+.dark .studio-hero {
+	background:
+		radial-gradient(
+			circle at 92% -18%,
+			rgba(240, 189, 106, 0.13),
+			transparent 22rem
+		),
+		linear-gradient(168deg, #19211f 0%, #151d1b 60%, #131a18 100%);
+}
+
+/* Fine paper tooth, only over the copy side */
+.studio-hero::after {
+	position: absolute;
+	z-index: 0;
+	inset: 0;
+	background-image: radial-gradient(
+		color-mix(in oklab, var(--foreground) 20%, transparent) 0.65px,
+		transparent 0.65px
+	);
+	background-size: 21px 21px;
+	content: "";
+	opacity: 0.2;
+	mask-image: radial-gradient(ellipse at 18% 12%, #000, transparent 62%);
+	pointer-events: none;
+}
+
+.studio-hero--spruce {
+	border-color: rgba(255, 255, 255, 0.08);
+	color: #f6f2e9;
+	background:
+		radial-gradient(
+			circle at 88% -12%,
+			rgba(231, 169, 60, 0.24),
+			transparent 24rem
+		),
+		radial-gradient(
+			circle at 2% 112%,
+			rgba(140, 175, 158, 0.18),
+			transparent 26rem
+		),
+		linear-gradient(140deg, #0b2f29 0%, #143b34 56%, #173c39 100%);
+	box-shadow: 0 32px 70px -50px rgba(9, 40, 35, 0.85);
+}
+
+.dark .studio-hero--spruce {
+	background:
+		radial-gradient(
+			circle at 88% -12%,
+			rgba(240, 189, 106, 0.2),
+			transparent 24rem
+		),
+		radial-gradient(
+			circle at 2% 112%,
+			rgba(121, 199, 182, 0.14),
+			transparent 26rem
+		),
+		linear-gradient(140deg, #0a241f 0%, #10302a 56%, #12332e 100%);
+}
+
+.studio-hero--spruce::after {
+	background-image: radial-gradient(
+		rgba(255, 255, 255, 0.55) 0.7px,
+		transparent 0.7px
+	);
+	opacity: 0.12;
+}
+
+.studio-hero-title {
+	font-size: clamp(1.85rem, 1.2rem + 2.2vw, 3rem);
+	font-weight: 900;
+	line-height: 1.42;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+	color: var(--foreground);
+}
+
+.studio-hero--spruce .studio-hero-title {
+	color: #fbf7ef;
+}
+
+/* Small caps label with a saffron tick */
+.studio-stamp {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.5rem;
+	border: 1px solid color-mix(in oklab, var(--primary) 22%, transparent);
+	border-radius: 999px;
+	background: color-mix(in oklab, var(--card) 70%, transparent);
+	padding: 0.4rem 0.85rem;
+	color: var(--primary);
+	font-size: 11px;
+	font-weight: 800;
+	letter-spacing: 0.01em;
+	backdrop-filter: blur(6px);
+}
+
+.studio-hero--spruce .studio-stamp {
+	border-color: rgba(255, 255, 255, 0.16);
+	background: rgba(255, 255, 255, 0.07);
+	color: #f0bd6a;
+}
+
+/* Numbered editorial index above the title */
+.studio-index {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.75rem;
+	color: var(--muted-foreground);
+	font-size: 10px;
+	font-weight: 800;
+	letter-spacing: 0.22em;
+	text-transform: uppercase;
+}
+
+.studio-index::before {
+	width: 2rem;
+	height: 1px;
+	background: currentColor;
+	content: "";
+	opacity: 0.45;
+}
+
+.studio-hero--spruce .studio-index {
+	color: rgba(246, 242, 233, 0.6);
+}
+
+/* Thin hand-ruled divider */
+.studio-rule {
+	height: 1px;
+	background: linear-gradient(
+		to right,
+		color-mix(in oklab, var(--foreground) 24%, transparent),
+		transparent
+	);
+	opacity: 0.35;
+}
+
+.studio-hero--spruce .studio-rule {
+	background: linear-gradient(to right, rgba(255, 255, 255, 0.4), transparent);
+}
+
+/* ── 2. Framed cards ───────────────────────────────────────────────────── */
+
+.site-theme .studio-card {
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	border: 1px solid var(--border);
+	border-radius: 1.25rem;
+	background: var(--card);
+	box-shadow:
+		0 1px 0 rgba(255, 255, 255, 0.7) inset,
+		0 16px 34px -32px rgba(50, 42, 28, 0.6);
+	transition:
+		transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+		border-color 0.32s ease,
+		box-shadow 0.32s ease;
+}
+
+.dark .site-theme .studio-card {
+	box-shadow: 0 16px 34px -30px rgba(0, 0, 0, 0.8);
+}
+
+.site-theme .studio-card:hover {
+	transform: translateY(-4px);
+	border-color: color-mix(in oklab, var(--accent) 48%, var(--border));
+	box-shadow: 0 24px 46px -30px rgba(50, 42, 28, 0.55);
+}
+
+/* Saffron tick sitting on the top frame */
+.site-theme .studio-card::before {
+	position: absolute;
+	top: -1px;
+	inset-inline-start: 1.15rem;
+	width: 2.1rem;
+	height: 2px;
+	border-radius: 999px;
+	background: var(--accent);
+	content: "";
+	pointer-events: none;
+	transition: width 0.32s ease;
+}
+
+.site-theme .studio-card:hover::before {
+	width: 3.4rem;
+}
+
+/* Inner mat that holds the cover image inside the frame */
+.site-theme .studio-mat {
+	position: relative;
+	overflow: hidden;
+	border-radius: 1rem;
+	background: var(--muted);
+	box-shadow: 0 0 0 1px color-mix(in oklab, var(--foreground) 6%, transparent);
+}
+
+/* Small ticket-style chip used inside cards */
+.site-theme .studio-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3rem;
+	border: 1px solid color-mix(in oklab, var(--primary) 16%, transparent);
+	border-radius: 999px;
+	background: color-mix(in oklab, var(--primary) 7%, transparent);
+	padding: 0.15rem 0.55rem;
+	color: var(--primary);
+	font-size: 10px;
+	font-weight: 800;
+	letter-spacing: 0.01em;
+}
+
+/* Small rotated "tape" strip used on floating specimens */
+.studio-tape {
+	position: absolute;
+	height: 1.45rem;
+	width: 5.4rem;
+	background: color-mix(in oklab, var(--accent) 32%, transparent);
+	border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent);
+	opacity: 0.85;
+}
+
+/* ── 3. Auth pages — paper spread ───────────────────────────────────────── */
+
+.site-theme .auth-page {
+	background:
+		radial-gradient(
+			circle at 88% -12%,
+			color-mix(in oklab, var(--accent) 20%, transparent),
+			transparent 26rem
+		),
+		radial-gradient(
+			circle at 6% 108%,
+			color-mix(in oklab, var(--primary) 13%, transparent),
+			transparent 28rem
+		),
+		linear-gradient(165deg, #fbf7ef 0%, #f6efe2 58%, #f2eada 100%);
+}
+
+.dark .site-theme .auth-page {
+	background:
+		radial-gradient(
+			circle at 88% -12%,
+			rgba(240, 189, 106, 0.12),
+			transparent 26rem
+		),
+		radial-gradient(
+			circle at 6% 108%,
+			rgba(121, 199, 182, 0.14),
+			transparent 28rem
+		),
+		linear-gradient(165deg, #151d1b 0%, #131a18 58%, #111816 100%);
+}
+
+.site-theme .auth-spread {
+	overflow: hidden;
+	border: 1px solid var(--border);
+	border-radius: 1.8rem;
+	background: var(--card);
+	box-shadow: 0 36px 90px -64px rgba(48, 40, 26, 0.7);
+}
+
+.dark .site-theme .auth-spread {
+	box-shadow: 0 36px 90px -60px rgba(0, 0, 0, 0.85);
+}
+
+.site-theme .auth-sheet {
+	background: var(--card);
+}
+
+/* Deep spruce promo page of the spread */
+.site-theme .auth-aside {
+	position: relative;
+	isolation: isolate;
+	overflow: hidden;
+	color: #f6f2e9;
+	background:
+		radial-gradient(
+			circle at 88% -10%,
+			rgba(231, 169, 60, 0.26),
+			transparent 22rem
+		),
+		radial-gradient(
+			circle at 0% 112%,
+			rgba(140, 175, 158, 0.2),
+			transparent 24rem
+		),
+		linear-gradient(145deg, #0b2f29 0%, #143b34 58%, #173c39 100%);
+}
+
+.dark .site-theme .auth-aside {
+	background:
+		radial-gradient(
+			circle at 88% -10%,
+			rgba(240, 189, 106, 0.2),
+			transparent 22rem
+		),
+		radial-gradient(
+			circle at 0% 112%,
+			rgba(121, 199, 182, 0.14),
+			transparent 24rem
+		),
+		linear-gradient(145deg, #0a241f 0%, #10302a 58%, #12332e 100%);
+}
+
+.site-theme .auth-aside::after {
+	position: absolute;
+	z-index: 0;
+	inset: 0;
+	background-image: radial-gradient(
+		rgba(255, 255, 255, 0.55) 0.7px,
+		transparent 0.7px
+	);
+	background-size: 20px 20px;
+	content: "";
+	opacity: 0.14;
+	mask-image: radial-gradient(ellipse at 22% 14%, #000, transparent 66%);
+	pointer-events: none;
+}
+
+.site-theme .auth-title {
+	font-size: clamp(1.45rem, 1.15rem + 1.1vw, 1.95rem);
+	font-weight: 900;
+	line-height: 1.5;
+	letter-spacing: -0.01em;
+	text-wrap: balance;
+}
+
+/* Warm, softer fields inside the auth sheet */
+.site-theme .auth-sheet input:not([type="checkbox"]) {
+	border-radius: 0.85rem;
+	background: color-mix(in oklab, var(--background) 55%, var(--card));
+}

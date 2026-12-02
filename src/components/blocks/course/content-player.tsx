@@ -680,8 +680,9 @@ function LessonNavButton({
 			onClick={onClick}
 			disabled={!onClick || locked}
 			className={cn(
-				"h-10 min-w-11 gap-2 rounded-xl px-3 text-start",
-				variant === "outline" && "border-border/70",
+				"h-11 min-w-11 gap-2.5 rounded-2xl px-3 text-start",
+				variant === "outline" &&
+					"border-border/70 bg-card transition hover:border-primary/40 hover:shadow-sm",
 				variant === "default" && "font-bold shadow-sm",
 				!isPrev && "justify-end"
 			)}
@@ -692,11 +693,11 @@ function LessonNavButton({
 				/>
 			)}
 			<span className="hidden min-w-0 flex-col sm:flex">
-				<span className="text-[10px] font-medium text-muted-foreground">
+				<span className="text-[10px] font-bold text-muted-foreground">
 					{label}
 				</span>
 				{lessonTitle && (
-					<span className="max-w-[160px] truncate text-xs font-bold">
+					<span className="max-w-[160px] truncate text-xs font-extrabold">
 						{lessonTitle}
 					</span>
 				)}
@@ -759,19 +760,28 @@ export function ContentPlayer({
 
 	return (
 		<div className={cn("flex min-h-0 flex-1 flex-col bg-muted/20", className)}>
-			{/* Lesson header — compact: title row + meta row */}
-			<header className="shrink-0 border-b border-border/70 bg-background">
-				<div className="mx-auto flex w-full max-w-3xl flex-col gap-1 px-4 py-2.5 md:px-6 md:py-3">
-					<div className="flex items-center gap-2.5">
+			{/* Lesson header — module rail on top, editorial title below */}
+			<header className="shrink-0 border-b border-border/70 bg-card/70 backdrop-blur">
+				<div className="mx-auto w-full max-w-3xl px-4 py-3 md:px-6 md:py-4">
+					<div className="flex flex-wrap items-center gap-1.5">
+						{moduleTitle ? (
+							<span className="inline-flex min-w-0 items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[11px] font-bold text-muted-foreground">
+								<BookOpen className="size-3 shrink-0" />
+								<span className="truncate">{moduleTitle}</span>
+							</span>
+						) : null}
 						<span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-primary/10 px-2.5 py-1 text-[11px] font-bold text-primary">
 							{t("lessonOf", {
 								current: lessonNumber,
 								total: totalLessons,
 							})}
 						</span>
-						<h1 className="min-w-0 flex-1 truncate text-base font-extrabold tracking-tight md:text-xl">
-							{lessonTitle}
-						</h1>
+						{durationMinutes ? (
+							<span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-muted px-2.5 py-1 text-[11px] font-bold text-muted-foreground">
+								<Clock className="size-3" />
+								{t("minutes", { count: durationMinutes })}
+							</span>
+						) : null}
 						{isCompleted && (
 							<span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/10 px-2.5 py-1 text-[11px] font-bold text-emerald-600 dark:text-emerald-400">
 								<CheckCircle2 className="size-3" />
@@ -780,30 +790,19 @@ export function ContentPlayer({
 						)}
 					</div>
 
-					<div className="flex flex-wrap items-center gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-						{moduleTitle && (
-							<span className="inline-flex items-center gap-1">
-								<BookOpen className="size-3" />
-								{moduleTitle}
-							</span>
-						)}
-						{durationMinutes ? (
-							<span className="inline-flex items-center gap-1">
-								<Clock className="size-3" />
-								{t("minutes", { count: durationMinutes })}
-							</span>
-						) : null}
-					</div>
+					<h1 className="mt-1.5 text-lg font-black leading-snug tracking-tight md:text-2xl">
+						{lessonTitle}
+					</h1>
 				</div>
 			</header>
 
 			{/* Content blocks */}
 			<div className="min-h-0 flex-1 overflow-y-auto">
-				<div className="mx-auto w-full max-w-3xl px-4 py-4 md:px-6 md:py-5">
+				<div className="mx-auto w-full max-w-3xl px-4 py-5 md:px-6 md:py-7">
 					{sorted.length === 0 ? (
 						<EmptyLesson onNextLesson={onNextLesson} />
 					) : (
-						<div className="space-y-4">
+						<div className="space-y-5">
 							{sorted.map((block) => (
 								<RenderBlock
 									key={block.id}
@@ -819,8 +818,8 @@ export function ContentPlayer({
 			</div>
 
 			{/* Footer nav */}
-			<footer className="shrink-0 border-t border-border/70 bg-background/95 px-4 py-2.5 backdrop-blur supports-backdrop-filter:bg-background/70 md:px-6">
-				<div className="mx-auto flex w-full max-w-3xl items-center gap-2">
+			<footer className="shrink-0 border-t border-border/70 bg-background/95 px-3 py-2.5 backdrop-blur supports-backdrop-filter:bg-background/70 md:px-6">
+				<div className="mx-auto flex w-full max-w-3xl items-center gap-2 md:gap-2.5">
 					<LessonNavButton
 						direction="prev"
 						label={t("previousLesson")}

@@ -25,37 +25,37 @@ export function AboutFeaturesSection() {
 			icon: WifiOff,
 			title: t("features.offline.title"),
 			desc: t("features.offline.desc"),
-			tone: "bg-[#e1f6ec] text-[#258263] dark:bg-emerald-400/15 dark:text-emerald-200",
+			tone: "bg-[#e8f0ea] text-[#258263] dark:bg-emerald-400/15 dark:text-emerald-200",
 		},
 		{
 			icon: Cloud,
 			title: t("features.sync.title"),
 			desc: t("features.sync.desc"),
-			tone: "bg-[#eee8ff] text-[#6b4dd7] dark:bg-violet-400/15 dark:text-violet-200",
+			tone: "bg-[#e6f0ec] text-[#0f5f55] dark:bg-violet-400/15 dark:text-violet-200",
 		},
 		{
 			icon: ShieldCheck,
 			title: t("features.secure.title"),
 			desc: t("features.secure.desc"),
-			tone: "bg-[#e6f1ff] text-[#3a79c2] dark:bg-sky-400/15 dark:text-sky-200",
+			tone: "bg-[#e9eff2] text-[#3a79c2] dark:bg-sky-400/15 dark:text-sky-200",
 		},
 		{
 			icon: Zap,
 			title: t("features.fast.title"),
 			desc: t("features.fast.desc"),
-			tone: "bg-[#ffeddf] text-[#c87949] dark:bg-amber-400/15 dark:text-amber-200",
+			tone: "bg-[#fbeee0] text-[#c87949] dark:bg-amber-400/15 dark:text-amber-200",
 		},
 		{
 			icon: Library,
 			title: t("features.library.title"),
 			desc: t("features.library.desc"),
-			tone: "bg-[#e1f6ec] text-[#258263] dark:bg-emerald-400/15 dark:text-emerald-200",
+			tone: "bg-[#e8f0ea] text-[#258263] dark:bg-emerald-400/15 dark:text-emerald-200",
 		},
 		{
 			icon: GraduationCap,
 			title: t("features.certified.title"),
 			desc: t("features.certified.desc"),
-			tone: "bg-[#eee8ff] text-[#6b4dd7] dark:bg-violet-400/15 dark:text-violet-200",
+			tone: "bg-[#e6f0ec] text-[#0f5f55] dark:bg-violet-400/15 dark:text-violet-200",
 		},
 	];
 

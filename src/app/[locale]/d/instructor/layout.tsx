@@ -176,7 +176,7 @@ export default async function InstructorLayout({
 				header={header}
 				user={user ?? undefined}
 			/>
-			<SidebarInset>
+			<SidebarInset className="min-h-0">
 				<DashboardTopbar
 					actions={
 						<>

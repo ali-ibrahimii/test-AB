@@ -1,8 +1,9 @@
 "use client";
 
-import { CirclePlusIcon } from "lucide-react";
+import { CirclePlusIcon, Sparkles } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
+import { PageHeader, PageShell } from "@/components/blocks/dashboard-ui";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "@/i18n/navigation";
 import { routes } from "@/lib/routes";
@@ -41,31 +42,32 @@ export function PracticePageBlock({
 	}
 
 	return (
-		<div className="space-y-6 p-6">
-			{/* Header */}
-			<div className="flex flex-wrap items-center justify-between gap-4">
-				<div>
-					<h1 className="text-xl font-bold">{t("title")}</h1>
-					<p className="mt-0.5 text-sm text-muted-foreground">
-						{t("subtitle")}
-					</p>
-				</div>
-
-				{activeDecks.length > 0 && (
-					<div className="flex items-center gap-2">
-						<DeckSwitcher
-							decks={activeDecks}
-							selectedDeckId={selectedDeckId}
-							onSelect={handleSelectDeck}
-						/>
-						{selectedDeck && <DeckSettingsPopover deck={selectedDeck} />}
-						<Button size="sm" onClick={() => setEnrollOpen(true)}>
-							<CirclePlusIcon className="size-4" />
-							{t("addDeck")}
-						</Button>
-					</div>
-				)}
-			</div>
+		<PageShell>
+			<PageHeader
+				icon={Sparkles}
+				title={t("title")}
+				description={t("subtitle")}
+				actions={
+					activeDecks.length > 0 ? (
+						<>
+							<DeckSwitcher
+								decks={activeDecks}
+								selectedDeckId={selectedDeckId}
+								onSelect={handleSelectDeck}
+							/>
+							{selectedDeck && <DeckSettingsPopover deck={selectedDeck} />}
+							<Button
+								size="sm"
+								className="rounded-full"
+								onClick={() => setEnrollOpen(true)}
+							>
+								<CirclePlusIcon className="size-4" />
+								{t("addDeck")}
+							</Button>
+						</>
+					) : null
+				}
+			/>
 
 			{/* Body */}
 			{activeDecks.length === 0 ? (
@@ -79,6 +81,6 @@ export function PracticePageBlock({
 			)}
 
 			<EnrollDeckDialog open={enrollOpen} onOpenChange={setEnrollOpen} />
-		</div>
+		</PageShell>
 	);
 }

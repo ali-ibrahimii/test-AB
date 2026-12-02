@@ -348,6 +348,21 @@ export async function finalizeImageUpload(
 		if (profileError) return { success: false, error: profileError.message };
 	}
 
+	// Replacing the image — remove the previous ready assets for this
+	// owner+target so their objects don't linger in storage.
+	const { data: previousAssets } = await supabase
+		.from("image_assets")
+		.select("id, storage_key")
+		.eq("scope", asset.scope)
+		.eq("owner_id", asset.owner_id)
+		.eq("status", "ready")
+		.like("storage_key", `%/${target}/%`)
+		.neq("id", assetId);
+	for (const previous of previousAssets ?? []) {
+		await supabase.from("image_assets").delete().eq("id", previous.id);
+		await deleteObject(previous.storage_key).catch(() => {});
+	}
+
 	return {
 		success: true,
 		data: { url, storageKey: asset.storage_key, assetId },
@@ -415,6 +430,62 @@ export async function deleteImageAsset(assetId: string): Promise<Result> {
 	}
 
 	return { success: true, data: undefined };
+}
+
+// ─── 3b. Remove by owner ────────────────────────────────────────────────────
+//
+// `ImageUploadField` usually only knows the current URL, not the asset id
+// behind it — so "remove" must be able to find the asset from the owner.
+// Without this, removing a cover only cleared the URL column and the object
+// stayed in R2 forever. The current image is the newest ready asset in the
+// target's key folder (`{directory}/{ownerId}/{target}/…`); when there is no
+// tracked asset (external/legacy URL) this is a no-op success.
+
+export async function deleteOwnerImage(
+	scope: ImageScope,
+	ownerId: string,
+	target: ImageTarget = "cover"
+): Promise<Result> {
+	if (!isImageScope(scope)) {
+		return { success: false, error: "Unknown image scope." };
+	}
+
+	const supabase = await createClient();
+	const {
+		data: { user },
+	} = await supabase.auth.getUser();
+	if (!user) return { success: false, error: "Unauthenticated" };
+
+	const check = await canManageOwner(supabase, scope, ownerId);
+	if (check === "check_failed") {
+		return {
+			success: false,
+			error: "Could not verify image delete permission.",
+			code: "permission_check_failed",
+		};
+	}
+	if (check === "denied") {
+		return {
+			success: false,
+			error: "Not authorized to delete images for this course or school.",
+			code: "not_authorized",
+		};
+	}
+
+	const { data: asset, error } = await supabase
+		.from("image_assets")
+		.select("id")
+		.eq("scope", scope)
+		.eq("owner_id", ownerId)
+		.eq("status", "ready")
+		.like("storage_key", `%/${target}/%`)
+		.order("created_at", { ascending: false })
+		.limit(1)
+		.maybeSingle();
+	if (error) return { success: false, error: error.message };
+	if (!asset) return { success: true, data: undefined };
+
+	return deleteImageAsset(asset.id);
 }
 
 // ─── 4. List ────────────────────────────────────────────────────────────────

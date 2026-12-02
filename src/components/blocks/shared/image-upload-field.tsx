@@ -9,7 +9,11 @@ import { isNextImageSafe } from "@/components/blocks/course/cover.utils";
 import { Button } from "@/components/ui/button";
 import { Dropzone } from "@/components/ui/dropzone";
 import { Progress } from "@/components/ui/progress";
-import { deleteImageAsset, type ImageTarget } from "@/lib/r2/image-actions";
+import {
+	deleteImageAsset,
+	deleteOwnerImage,
+	type ImageTarget,
+} from "@/lib/r2/image-actions";
 import {
 	IMAGE_ACCEPT,
 	IMAGE_LIMITS,
@@ -135,15 +139,15 @@ export function ImageUploadField({
 	}
 
 	async function handleRemove() {
-		if (!currentAssetId) {
-			// No R2 asset behind this URL (external/legacy link) — just clear it.
-			setPreview(null);
-			onRemoved?.();
-			return;
-		}
 		setIsRemoving(true);
 		try {
-			const result = await deleteImageAsset(currentAssetId);
+			// Prefer the known asset id; fall back to resolving the owner's
+			// current asset server-side so the object is deleted from storage
+			// even when the parent never passed an assetId. When neither
+			// exists (external/legacy URL) the server call is a no-op success.
+			const result = currentAssetId
+				? await deleteImageAsset(currentAssetId)
+				: await deleteOwnerImage(scope, ownerId, target);
 			if (!result.success) {
 				toast.error(result.error);
 				return;
@@ -216,8 +220,8 @@ export function ImageUploadField({
 				)}
 			</Dropzone>
 
-			<div className="flex flex-wrap items-center gap-2">
-				{preview ? (
+			{preview ? (
+				<div className="flex flex-wrap items-center gap-2">
 					<Button
 						type="button"
 						variant="outline"
@@ -229,12 +233,8 @@ export function ImageUploadField({
 						<Trash2 className="size-3.5" />
 						{t("remove")}
 					</Button>
-				) : null}
-
-				<span className="text-[10px] text-muted-foreground">
-					{t("storedInR2")}
-				</span>
-			</div>
+				</div>
+			) : null}
 		</div>
 	);
 }

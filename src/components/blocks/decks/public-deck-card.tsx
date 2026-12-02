@@ -56,7 +56,7 @@ export function PublicDeckCard({
 				seed={deck.id}
 				topStart={
 					deck.is_free ? (
-						<span className="rounded-full bg-[#b7f486] px-2.5 py-0.5 text-[10px] font-extrabold text-[#17233a] shadow-sm">
+						<span className="rounded-full bg-[#e7a93c] px-2.5 py-0.5 text-[10px] font-black text-[#2b1d05] shadow-sm">
 							{t("free")}
 						</span>
 					) : undefined
@@ -70,7 +70,7 @@ export function PublicDeckCard({
 				}
 			/>
 			<EntityCardBody title={deck.name} description={deck.description} />
-			<div className="mt-auto flex items-center justify-between gap-2 border-t border-border/70 px-4 py-2.5 text-[11px]">
+			<div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed border-border/80 px-4 py-2.5 text-[11px]">
 				<span className="shrink-0 font-semibold text-muted-foreground">
 					{deck.card_count != null
 						? t("cardCount", { count: deck.card_count })

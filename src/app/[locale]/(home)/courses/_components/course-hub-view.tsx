@@ -9,6 +9,7 @@ import {
 	Landmark,
 	Languages,
 	Layers,
+	Palette,
 	RotateCcw,
 	Search,
 	Sigma,
@@ -19,7 +20,7 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
-
+import { SiteHero } from "@/app/[locale]/(home)/_components/site-hero";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Link } from "@/i18n/navigation";
@@ -116,6 +117,7 @@ export function SchoolHubView({
 			social: [],
 			exam: [],
 			school: [],
+			general: [],
 		};
 		for (const course of filteredCourses) {
 			map[course.track].push(course);
@@ -186,6 +188,11 @@ export function SchoolHubView({
 			label: t("tabSchool"),
 			icon: <GraduationCap className="size-3.5" />,
 		},
+		{
+			id: "general",
+			label: t("tabGeneral"),
+			icon: <Palette className="size-3.5" />,
+		},
 	];
 
 	const courseSections: {
@@ -244,66 +251,33 @@ export function SchoolHubView({
 			variant: "skill",
 			surfaceClass: "bg-muted/25 border-t border-border/55",
 		},
+		{
+			id: "general",
+			badge: t("generalBadge"),
+			title: t("generalTitle"),
+			subtitle: t("generalSubtitle"),
+			variant: "skill",
+			surfaceClass: "bg-background",
+		},
 	];
 
 	return (
 		<div className="flex flex-col">
-			{/* ════════════════════════════════════════════════════════════════
-			    HERO — dark panel with search, quick actions and featured course
-			   ════════════════════════════════════════════════════════════════ */}
+			{/* ── HERO — paper sheet with search and a taped featured course ── */}
 			<section className="px-4 pb-2 pt-4 sm:px-6 sm:pt-6 lg:px-8">
-				<div className="relative isolate mx-auto max-w-[1320px] overflow-hidden rounded-[28px] border border-white/10 bg-[radial-gradient(circle_at_8%_112%,rgba(94,207,173,.18),transparent_34%),radial-gradient(circle_at_92%_-8%,rgba(137,100,255,.34),transparent_40%),linear-gradient(125deg,#101a2c_4%,#17233a_58%,#222340_100%)] px-5 py-10 text-white shadow-[0_32px_74px_-42px_rgba(14,19,49,.65)] sm:rounded-[34px] sm:px-9 sm:py-12 lg:px-12">
-					<div
-						aria-hidden="true"
-						className="pointer-events-none absolute inset-0 opacity-[.14] [background-image:radial-gradient(rgba(255,255,255,.6)_.7px,transparent_.7px)] [background-size:24px_24px]"
-					/>
-
-					<div className="relative z-10 grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,.85fr)] lg:gap-12">
-						<div>
-							<span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/[.07] px-3.5 py-1.5 text-[11px] font-bold text-white/80 backdrop-blur-sm">
-								<Sparkles
-									className="size-3.5 text-[#b7f486]"
-									aria-hidden="true"
-								/>
+				<div className="mx-auto max-w-[1320px]">
+					<SiteHero
+						index={`${data.courses.length} ${t("statCoursesLabel")}`}
+						eyebrow={
+							<span className="studio-stamp">
+								<Sparkles className="size-3.5" aria-hidden="true" />
 								{t("heroBadge")}
 							</span>
-
-							<h1 className="mt-5 max-w-[560px] text-[1.9rem] font-black leading-[1.35] tracking-tight sm:text-[2.5rem] lg:text-[2.8rem]">
-								{t("heroTitle")}
-							</h1>
-
-							<p className="mt-4 max-w-[520px] text-sm leading-7 text-white/60 sm:text-[15px]">
-								{t("heroSubtitle")}
-							</p>
-
-							<div className="relative mt-7 max-w-[520px]">
-								<Search
-									className="pointer-events-none absolute top-1/2 start-4 size-4 -translate-y-1/2 text-white/40"
-									aria-hidden="true"
-								/>
-								<Input
-									type="search"
-									value={search}
-									onChange={(e) => {
-										setSearch(e.target.value);
-										if (e.target.value) setSelectedPathId(null);
-									}}
-									placeholder={t("searchPlaceholder")}
-									className="h-12 rounded-2xl border-white/15 bg-white/[.07] ps-11 pe-24 text-sm text-white placeholder:text-white/40 focus-visible:border-[#b7f486]/50 focus-visible:ring-[#b7f486]/20"
-								/>
-								{search ? (
-									<button
-										type="button"
-										onClick={() => setSearch("")}
-										className="absolute top-1/2 end-2.5 inline-flex -translate-y-1/2 items-center gap-1 rounded-xl bg-white/10 px-2.5 py-1.5 text-[11px] font-bold text-white/80 transition hover:bg-white/20"
-									>
-										<X className="size-3" />
-										{t("searchClear")}
-									</button>
-								) : null}
-							</div>
-
-							<div className="mt-4 flex flex-wrap items-center gap-2.5">
+						}
+						title={t("heroTitle")}
+						description={t("heroSubtitle")}
+						actions={
+							<>
 								<button
 									type="button"
 									onClick={() => {
@@ -314,7 +288,7 @@ export function SchoolHubView({
 											.getElementById("course-catalog")
 											?.scrollIntoView({ behavior: "smooth" });
 									}}
-									className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-[#b7f486] px-5 text-sm font-black text-[#17233a] shadow-lg shadow-black/20 transition hover:bg-[#c9f8a2]"
+									className="inline-flex min-h-11 items-center gap-2 rounded-xl bg-[#e7a93c] px-5 text-sm font-black text-[#2b1d05] shadow-[0_16px_28px_-20px_rgba(90,60,10,.75)] transition hover:-translate-y-0.5 hover:bg-[#f0bd6a]"
 								>
 									<BookOpen className="size-4" aria-hidden="true" />
 									{t("browseCoursesBtn")}
@@ -322,17 +296,18 @@ export function SchoolHubView({
 
 								<Link
 									href={routes.auth.signup.page({ type: "instructor" })}
-									className="inline-flex min-h-11 items-center gap-2 rounded-2xl border border-white/20 bg-white/[.07] px-5 text-sm font-bold text-white backdrop-blur-sm transition hover:bg-white/[.16]"
+									className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-border bg-card px-5 text-sm font-bold text-foreground transition hover:border-primary/35 hover:bg-muted/60"
 								>
 									<Sparkles
-										className="size-4 text-[#b7f486]"
+										className="size-4 text-primary"
 										aria-hidden="true"
 									/>
 									{t("publishCourseBtn")}
 								</Link>
-							</div>
-
-							<dl className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-3">
+							</>
+						}
+						meta={
+							<dl className="flex flex-wrap items-center gap-x-6 gap-y-3">
 								{[
 									{
 										value: featuredCourses.length,
@@ -353,24 +328,50 @@ export function SchoolHubView({
 									<div key={stat.label} className="flex items-baseline gap-2">
 										<dd
 											className={cn(
-												"text-xl font-black tabular-nums",
-												stat.accent ? "text-[#b7f486]" : "text-white"
+												"text-lg font-black tabular-nums",
+												stat.accent
+													? "text-[#a9761c] dark:text-[#f0bd6a]"
+													: "text-foreground"
 											)}
 										>
 											{stat.value}
 										</dd>
-										<dt className="text-[11px] font-medium text-white/50">
+										<dt className="text-[10.5px] font-semibold text-muted-foreground">
 											{stat.label}
 										</dt>
 									</div>
 								))}
 							</dl>
+						}
+						aside={<FeaturedCoursesCarousel courses={featuredCourses} />}
+					>
+						<div className="relative max-w-[480px]">
+							<Search
+								className="pointer-events-none absolute top-1/2 start-3.5 size-4 -translate-y-1/2 text-muted-foreground"
+								aria-hidden="true"
+							/>
+							<Input
+								type="search"
+								value={search}
+								onChange={(e) => {
+									setSearch(e.target.value);
+									if (e.target.value) setSelectedPathId(null);
+								}}
+								placeholder={t("searchPlaceholder")}
+								className="h-11 rounded-xl border-border bg-card ps-10 pe-20 text-sm text-foreground shadow-[0_1px_0_rgba(255,255,255,.7)_inset] placeholder:text-muted-foreground/70 focus-visible:border-primary/45 focus-visible:ring-primary/15"
+							/>
+							{search ? (
+								<button
+									type="button"
+									onClick={() => setSearch("")}
+									className="absolute top-1/2 end-2 inline-flex -translate-y-1/2 items-center gap-1 rounded-lg bg-muted px-2.5 py-1.5 text-[11px] font-bold text-foreground/80 transition hover:bg-border/70"
+								>
+									<X className="size-3" />
+									{t("searchClear")}
+								</button>
+							) : null}
 						</div>
-
-						<div className="lg:justify-self-end">
-							<FeaturedCoursesCarousel courses={featuredCourses} />
-						</div>
-					</div>
+					</SiteHero>
 				</div>
 			</section>
 

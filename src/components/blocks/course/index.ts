@@ -45,6 +45,9 @@ export { CourseCtaCard, CourseHero, CourseInfo } from "./course-hero";
 export type { CourseModuleListProps } from "./course-module-list";
 // Module/lesson accordion
 export { CourseModuleList } from "./course-module-list";
+export type { CourseSectionProps } from "./course-section";
+// Editorial section frame
+export { CourseSection } from "./course-section";
 export type {
 	CourseSortSelectProps,
 	CourseSortValue,

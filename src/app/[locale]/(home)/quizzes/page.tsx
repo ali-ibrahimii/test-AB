@@ -1,4 +1,6 @@
+import { ClipboardCheck } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
+import { CatalogHero } from "@/components/blocks/course/catalog-hero";
 import { QuizCatalog } from "@/components/blocks/quizzes";
 import { publicQuizzesQueryFn } from "@/components/blocks/quizzes/public-quiz-query";
 import { getQueryFilterData } from "@/hooks/filter/filter.server";
@@ -31,6 +33,10 @@ export default async function QuizzesPage({
 	setRequestLocale(locale);
 
 	const t = await getTranslations({ locale, namespace: "quizzes" });
+	const hero = await getTranslations({
+		locale,
+		namespace: "catalogHeroes.quizzes",
+	});
 
 	const initialData = await getQueryFilterData(searchParams, "quizzes", {
 		name: "public-quizzes",
@@ -41,14 +47,13 @@ export default async function QuizzesPage({
 
 	return (
 		<div className="mx-auto flex max-w-7xl flex-col gap-6 px-4 py-8 mt-12 sm:px-6 lg:px-8">
-			<div>
-				<h1 className="text-3xl font-bold tracking-tight text-slate-900">
-					{t("title")}
-				</h1>
-				<p className="mt-2 text-sm text-slate-500 max-w-2xl">
-					{t("description")}
-				</p>
-			</div>
+			<CatalogHero
+				badge={hero("badge")}
+				title={t("title")}
+				description={t("description")}
+				chips={hero.raw("chips") as string[]}
+				icon={ClipboardCheck}
+			/>
 
 			<QuizCatalog initialData={initialData as any} />
 		</div>

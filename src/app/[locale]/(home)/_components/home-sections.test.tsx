@@ -3,8 +3,12 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactElement } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { CourseMeta } from "@/components/blocks/course/course-card";
+import type { PublicDeck } from "@/components/blocks/decks/public-deck-card";
+import type { LibraryBook } from "@/components/blocks/libraries/types";
 import { CoursesMegaMenu } from "@/components/blocks/navbar/courses-mega-menu";
 import { GlobalSearch } from "@/components/blocks/navbar/global-search";
+import type { PublicQuiz } from "@/components/blocks/quizzes/types";
 import fa from "@/messages/fa.json";
 import {
 	HomeCourseCard,
@@ -13,9 +17,94 @@ import {
 	HomeKankorFormCard,
 	HomeSchoolBookCard,
 } from "./home-cards";
-import { getHomeCatalogData } from "./home-catalog-data";
 import { HorizontalCardSection } from "./horizontal-card-section";
+import type { PartnerInstitution } from "./partner-institutions-section";
 import { PartnerInstitutionsSection } from "./partner-institutions-section";
+
+const SAMPLE_COURSE = {
+	id: "course-math-12",
+	title: "ریاضی عالی صنف دوازدهم",
+	subtitle: "لمت، مشتق و انتیگرال",
+	cover_image_url: null,
+	is_free: true,
+	average_rating: 4.9,
+	total_lessons: 42,
+	total_enrollments: 1840,
+	estimated_duration_hours: 18,
+	subject: { name: "ریاضی" },
+	grade: { id: "grade-12", name: "صنف دوازدهم" },
+	instructor: null,
+} as unknown as CourseMeta;
+
+const SAMPLE_SCHOOL_BOOK = {
+	id: "school-book-math-12",
+	title: "کتاب درسی ریاضی صنف دوازدهم",
+	desc: "نسخه کامل کتاب رسمی نصاب تعلیمی معارف.",
+	slug: "school-book-math-12",
+	cover_image_url: null,
+	subjects: { id: "subject-math", name: "ریاضی" },
+	grades: { id: "grade-12", name: "صنف دوازدهم" },
+} as unknown as LibraryBook;
+
+const SAMPLE_GENERAL_BOOK = {
+	id: "general-book-major-guide",
+	title: "راهنمای جامع انتخاب رشته و پوهنځی‌های کانکور",
+	desc: "معرفی کامل رشته‌های طب، انجنیری و کمپیوتر ساینس.",
+	slug: "general-book-major-guide",
+	cover_image_url: null,
+	categories: { id: "generals", name: "معرفی رشته‌ها", slug: "generals" },
+	subjects: { id: "tag-advising", name: "مشاوره تحصیلی" },
+} as unknown as LibraryBook;
+
+const SAMPLE_DECK: PublicDeck = {
+	id: "deck-trig-derivatives",
+	slug: "deck-trig-derivatives",
+	name: "فرمول‌های مثلثات، لمت و مشتق در یک نگاه",
+	description: "۹۵ کارت پرسش و پاسخ سریع برای تثبیت فرمول‌ها.",
+	is_free: true,
+	card_count: 95,
+	category: "ریاضیات",
+	rating: 4.9,
+	rating_count: 312,
+	cover_image_url: null,
+};
+
+const SAMPLE_QUIZ: PublicQuiz = {
+	id: "kankor-form-kabul-1",
+	slug: "kankor-form-kabul-1",
+	title: "فورم عمومی کانکور ولایت کابل",
+	description: "شبیه‌ساز کامل ۱۶۰ سوالی.",
+	instructions: null,
+	time_limit_minutes: 180,
+	passing_score_percentage: 60,
+	max_attempts: null,
+	created_at: "2026-01-15T08:00:00.000Z",
+};
+
+const SAMPLE_PARTNERS: PartnerInstitution[] = [
+	{
+		id: "partner-kabul-university",
+		name: "پوهنتون کابل (دانشگاه کابل)",
+		kind: "university",
+		province: "کابل",
+		summary: "همکاری در معرفی رشته‌ها و منابع درسی پایه.",
+		collaborationTag: "راهنمای رشته‌ها",
+		studentsLabel: "۲۲ پوهنځی فعال",
+		imageSrc: "",
+		href: "/search?q=kabul",
+	},
+	{
+		id: "partner-habibia-school",
+		name: "لیسه عالی حبیبیه کابل",
+		kind: "school",
+		province: "کابل",
+		summary: "دسترسی شاگردان به کتابخانه درسی و مرور هوشمند.",
+		collaborationTag: "مکتب همکار",
+		studentsLabel: "۱۲۰۰+ متعلم فعال",
+		imageSrc: "",
+		href: "/search?q=habibia",
+	},
+];
 
 const pushMock = vi.fn();
 
@@ -82,30 +171,19 @@ describe("Home Page Distinct Cards, Shelves, Partner Institutions & School Navba
 	});
 
 	it("renders distinct card variants with user ratings, top free badge, and flashcard category in footer", async () => {
-		const data = await getHomeCatalogData("fa");
-
 		renderFa(
 			<div>
-				<HomeCourseCard
-					course={data.courses[0].item}
-					href={data.courses[0].href}
-				/>
+				<HomeCourseCard course={SAMPLE_COURSE} href="/courses/math" />
 				<HomeSchoolBookCard
-					book={data.schoolBooks[0].item}
-					href={data.schoolBooks[0].href}
+					book={SAMPLE_SCHOOL_BOOK}
+					href="/libraries/school-book"
 				/>
 				<HomeGeneralBookCard
-					book={data.generalBooks[0].item}
-					href={data.generalBooks[0].href}
+					book={SAMPLE_GENERAL_BOOK}
+					href="/libraries/general-book"
 				/>
-				<HomeFlashcardDeckCard
-					deck={data.decks[0].item}
-					href={data.decks[0].href}
-				/>
-				<HomeKankorFormCard
-					quiz={data.kankorForms[0].item}
-					href={data.kankorForms[0].href}
-				/>
+				<HomeFlashcardDeckCard deck={SAMPLE_DECK} href="/decks/trig" />
+				<HomeKankorFormCard quiz={SAMPLE_QUIZ} href="/quizzes/kabul" />
 			</div>
 		);
 
@@ -116,11 +194,9 @@ describe("Home Page Distinct Cards, Shelves, Partner Institutions & School Navba
 	});
 
 	it("renders Partner Universities and Schools without category tabs above cards", async () => {
-		const data = await getHomeCatalogData("fa");
-
 		renderFa(
 			<PartnerInstitutionsSection
-				institutions={data.partners}
+				institutions={SAMPLE_PARTNERS}
 				labels={{
 					title: fa.landing.partners.title,
 					subtitle: fa.landing.partners.subtitle,

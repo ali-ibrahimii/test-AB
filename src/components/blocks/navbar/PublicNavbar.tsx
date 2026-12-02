@@ -82,7 +82,7 @@ export async function PublicNavbar() {
 	const navLinks: ResolvedNavLink[] = [
 		{
 			href: routes.courses.page(),
-			label: t("header.school"),
+			label: t("header.courses"),
 			children: [
 				{
 					href: routes.courses.page(),
@@ -164,9 +164,11 @@ export async function PublicNavbar() {
 			{/* End Section — Mobile-responsive controls with zero hydration mismatch */}
 			<div className="flex shrink-0 items-center gap-1 sm:gap-2">
 				<GlobalSearch />
-				<LocaleSwitcher size="compact" className="md:hidden" />
-				<LocaleSwitcher className="hidden md:inline-flex" />
-				<ThemeSwitcher label={t("header.themeToggle")} />
+				<LocaleSwitcher className="hidden lg:inline-flex" />
+				<ThemeSwitcher
+					label={t("header.themeToggle")}
+					className="hidden lg:inline-flex"
+				/>
 
 				<PublicNavbarAuthButton
 					signInLabel={t("header.signIn")}
@@ -180,6 +182,7 @@ export async function PublicNavbar() {
 					dashboardLabel={t("header.dashboard")}
 					openMenuLabel={t("header.openMenu")}
 					closeMenuLabel={t("header.closeMenu")}
+					themeLabel={t("header.themeToggle")}
 				/>
 			</div>
 		</NavbarScrollWrapper>

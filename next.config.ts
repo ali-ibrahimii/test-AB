@@ -13,7 +13,13 @@ const withMDX = createMDX({
 const isProd = process.env.NODE_ENV === "production";
 
 const nextConfig: NextConfig = {
-	allowedDevOrigins: ["*.e2b.app", "localhost:3000"],
+	allowedDevOrigins: [
+		"*.e2b.app",
+		"localhost:3000",
+		...(process.env.NEXT_DEV_ALLOWED_ORIGIN?.split(",")
+			.map((origin) => origin.trim())
+			.filter(Boolean) ?? []),
+	],
 	// cacheComponents: true,
 	// typescript: {
 	// 	ignoreBuildErrors: true

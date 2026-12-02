@@ -1,10 +1,15 @@
+"use client";
+
 import { BookOpen, Sparkles } from "lucide-react";
+import { useTranslations } from "next-intl";
 
 export default function Loading() {
+	const t = useTranslations("loading");
+
 	return (
 		<div
 			role="status"
-			aria-label="در حال بارگذاری"
+			aria-label={t("message")}
 			className="relative flex min-h-[65vh] w-full flex-col items-center justify-center overflow-hidden bg-[#f9faff] px-4 dark:bg-[#141b2c]"
 		>
 			{/* Background glow */}
@@ -42,11 +47,11 @@ export default function Loading() {
 			{/* Loading text */}
 			<div className="relative mt-9 text-center">
 				<h2 className="text-lg font-extrabold tracking-tight text-[#19243b] dark:text-white">
-					در حال آماده‌سازی...
+					{t("title")}
 				</h2>
 
 				<p className="mt-3 text-xs leading-7 text-slate-500 dark:text-slate-400">
-					لطفاً کمی صبر کنید، محتوای آموزشی در حال بارگذاری است.
+					{t("description")}
 				</p>
 
 				{/* Animated dots */}
@@ -62,7 +67,7 @@ export default function Loading() {
 				</div>
 			</div>
 
-			<span className="sr-only">در حال بارگذاری...</span>
+			<span className="sr-only">{t("message")}</span>
 		</div>
 	);
 }

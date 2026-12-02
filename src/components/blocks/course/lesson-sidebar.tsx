@@ -61,7 +61,13 @@ function readableModuleTitle(title?: string | null) {
 
 // ─── Progress ring ────────────────────────────────────────────────────────────
 
-function ProgressRing({ value }: { value: number }) {
+function ProgressRing({
+	value,
+	tone = "default",
+}: {
+	value: number;
+	tone?: "default" | "dark";
+}) {
 	const clamped = Math.max(0, Math.min(100, Math.round(value)));
 	const radius = 20;
 	const circumference = 2 * Math.PI * radius;
@@ -81,7 +87,7 @@ function ProgressRing({ value }: { value: number }) {
 					r={radius}
 					fill="none"
 					strokeWidth="4"
-					className="stroke-muted"
+					className={tone === "dark" ? "stroke-white/18" : "stroke-muted"}
 				/>
 				<circle
 					cx="24"
@@ -92,10 +98,18 @@ function ProgressRing({ value }: { value: number }) {
 					strokeLinecap="round"
 					strokeDasharray={circumference}
 					strokeDashoffset={offset}
-					className="stroke-primary transition-[stroke-dashoffset] duration-500"
+					className={cn(
+						"transition-[stroke-dashoffset] duration-500",
+						tone === "dark" ? "stroke-[#f0bd6a]" : "stroke-primary"
+					)}
 				/>
 			</svg>
-			<span className="absolute inset-0 flex items-center justify-center text-[10px] font-black tabular-nums">
+			<span
+				className={cn(
+					"absolute inset-0 flex items-center justify-center text-[10px] font-black tabular-nums",
+					tone === "dark" && "text-white"
+				)}
+			>
 				{clamped}%
 			</span>
 		</div>
@@ -141,10 +155,16 @@ const SidebarLessonRow = React.forwardRef<
 				isLocked
 					? "cursor-not-allowed opacity-55"
 					: isActive
-						? "bg-primary/10 text-primary ring-1 ring-primary/20"
+						? "bg-card text-foreground shadow-sm ring-1 ring-primary/25"
 						: "hover:bg-muted/60"
 			)}
 		>
+			{isActive && (
+				<span
+					aria-hidden="true"
+					className="absolute inset-y-2.5 start-0.5 w-[3px] rounded-full bg-primary"
+				/>
+			)}
 			{/* Step indicator */}
 			<span
 				className={cn(
@@ -154,7 +174,7 @@ const SidebarLessonRow = React.forwardRef<
 						: isCompleted
 							? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
 							: isActive
-								? "bg-primary text-primary-foreground"
+								? "bg-primary text-primary-foreground shadow-sm ring-2 ring-primary/15"
 								: "bg-muted text-muted-foreground"
 				)}
 			>
@@ -251,17 +271,16 @@ function SidebarModuleSection({
 				type="button"
 				onClick={() => setIsOpen((v) => !v)}
 				aria-expanded={isOpen}
-				className="flex w-full items-center gap-2 rounded-xl px-2.5 py-2 text-start transition-colors hover:bg-muted/50"
+				className="flex w-full items-start gap-2.5 rounded-xl px-2.5 py-2.5 text-start transition-colors hover:bg-muted/50"
 			>
-				<ChevronDown
-					className={cn(
-						"size-3.5 shrink-0 text-muted-foreground transition-transform duration-200",
-						!isOpen && "-rotate-90 rtl:rotate-90"
-					)}
-				/>
-				<span className="flex min-w-0 flex-1 flex-col">
-					<span className="flex items-center gap-1.5 truncate text-[11px] font-bold uppercase tracking-wide text-muted-foreground">
-						<span className="truncate">{title}</span>
+				<span className="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-[11px] font-black tabular-nums text-primary">
+					{moduleIndex + 1}
+				</span>
+				<span className="flex min-w-0 flex-1 flex-col gap-1.5">
+					<span className="flex items-center gap-1.5">
+						<span className="truncate text-[12px] font-extrabold leading-snug">
+							{title}
+						</span>
 						{isModuleLocked && (
 							<Lock
 								className="size-3 shrink-0 text-amber-600 dark:text-amber-400"
@@ -269,18 +288,24 @@ function SidebarModuleSection({
 							/>
 						)}
 					</span>
-					<span className="mt-1 flex items-center gap-2">
-						<span className="h-1 w-full max-w-24 overflow-hidden rounded-full bg-muted">
+					<span className="flex items-center gap-2">
+						<span className="h-1 flex-1 overflow-hidden rounded-full bg-muted">
 							<span
 								className="block h-full rounded-full bg-emerald-500 transition-[width] duration-500"
 								style={{ width: `${percent}%` }}
 							/>
 						</span>
-						<span className="shrink-0 text-[10px] font-semibold tabular-nums text-muted-foreground">
+						<span className="shrink-0 text-[10px] font-bold tabular-nums text-muted-foreground">
 							{completedCount}/{orderedLessons.length}
 						</span>
 					</span>
 				</span>
+				<ChevronDown
+					className={cn(
+						"mt-1 size-4 shrink-0 text-muted-foreground/70 transition-transform duration-200",
+						!isOpen && "-rotate-90 rtl:rotate-90"
+					)}
+				/>
 				<span className="sr-only">
 					{t("moduleNumber", { number: moduleIndex + 1 })}
 				</span>
@@ -365,45 +390,56 @@ export function LessonSidebar({
 			<aside
 				className={cn(
 					// Mobile: slide in from the end side
-					"fixed inset-y-0 end-0 z-40 flex w-[min(21rem,88vw)] flex-col border-s border-border/70 bg-background shadow-xl transition-transform duration-300 lg:static lg:z-auto lg:w-[320px] lg:shadow-none xl:w-[344px]",
+					"fixed inset-y-0 end-0 z-40 flex w-[min(21rem,88vw)] flex-col border-s border-border/70 bg-background shadow-xl transition-transform duration-300 lg:static lg:z-auto lg:w-[330px] lg:shadow-none xl:w-[358px]",
 					isOpen
 						? "translate-x-0"
 						: "max-lg:translate-x-full max-lg:rtl:-translate-x-full",
 					className
 				)}
 			>
-				{/* Summary header */}
-				<div className="shrink-0 border-b border-border/70 bg-gradient-to-b from-primary/5 to-transparent px-4 py-3.5">
-					<div className="flex items-start gap-3">
-						<ProgressRing value={percent} />
-						<div className="min-w-0 flex-1">
-							<p className="text-[10px] font-bold uppercase tracking-wide text-muted-foreground">
-								{t("courseContent")}
-							</p>
-							<p className="mt-0.5 truncate text-sm font-bold leading-snug">
-								{courseTitle}
-							</p>
-							<p className="mt-0.5 text-[11px] text-muted-foreground">
-								{t("lessonsProgress", {
-									done: completedLessons,
-									total: totalLessons,
-								})}
-							</p>
+				{/* Summary header — dark editorial panel */}
+				<div className="shrink-0 border-b border-border/70 p-2.5">
+					<div className="relative overflow-hidden rounded-2xl bg-[linear-gradient(145deg,#0b2f29_0%,#143b34_58%,#173c39_100%)] px-3.5 py-3.5 text-[#f6f2e9] shadow-[0_18px_40px_-30px_rgba(9,40,35,0.9)]">
+						<div className="pointer-events-none absolute -top-14 end-0 size-32 rounded-full bg-[#e7a93c]/25 blur-2xl" />
+						<div className="relative flex items-start gap-3">
+							<ProgressRing value={percent} tone="dark" />
+							<div className="min-w-0 flex-1">
+								<p className="text-[10px] font-extrabold text-[#f0bd6a]">
+									{t("courseContent")}
+								</p>
+								<p className="mt-0.5 truncate text-sm font-extrabold leading-snug">
+									{courseTitle}
+								</p>
+								<div className="mt-2 flex items-center gap-2">
+									<span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/15">
+										<span
+											className="block h-full rounded-full bg-[#f0bd6a] transition-[width] duration-500"
+											style={{ width: `${Math.round(percent)}%` }}
+										/>
+									</span>
+									<span className="shrink-0 text-[10px] font-bold tabular-nums text-white/75">
+										{t("lessonsProgress", {
+											done: completedLessons,
+											total: totalLessons,
+										})}
+									</span>
+								</div>
+							</div>
+							<button
+								type="button"
+								onClick={onClose}
+								className="shrink-0 rounded-lg p-1.5 text-white/70 transition-colors hover:bg-white/10 hover:text-white lg:hidden"
+								aria-label={t("closeCourseContent")}
+							>
+								<X className="size-4" />
+							</button>
 						</div>
-						<button
-							type="button"
-							onClick={onClose}
-							className="shrink-0 rounded-lg p-1.5 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground lg:hidden"
-							aria-label={t("closeCourseContent")}
-						>
-							<X className="size-4" />
-						</button>
 					</div>
 				</div>
 
 				{/* Lesson list */}
 				<ScrollArea className="min-h-0 flex-1">
-					<div className="space-y-2 p-2.5">
+					<div className="space-y-1.5 px-2.5 pb-3 pt-1.5">
 						{orderedModules.map((module, moduleIndex) => (
 							<SidebarModuleSection
 								key={module.id}
@@ -423,8 +459,8 @@ export function LessonSidebar({
 				</ScrollArea>
 
 				{/* Footer hint */}
-				<div className="shrink-0 border-t border-border/70 px-4 py-2.5 text-[11px] text-muted-foreground">
-					<span className="inline-flex items-center gap-1.5">
+				<div className="shrink-0 border-t border-border/70 bg-card/60 px-4 py-3 text-[11px] text-muted-foreground">
+					<span className="inline-flex items-center gap-1.5 font-semibold">
 						<CheckCircle2 className="size-3.5 text-emerald-500" />
 						{t("completedLessonsHint", {
 							done: completedLessons,

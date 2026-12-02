@@ -12,7 +12,14 @@ import { ratingFromSeed } from "@/components/blocks/shared/entity-card";
 import { Link } from "@/i18n/navigation";
 import { isRtl } from "@/i18n/routing";
 
-// ─── 1. Video Lesson / School Course Card (Compact 16:9 EdTech Style) ──────
+/*
+ * Home shelves — a single «framed plate» card language:
+ * warm frame + saffron tick on the top edge, the cover sits on an inner mat,
+ * and each content type keeps one distinct detail so the shelves stay
+ * recognisable without five unrelated card styles.
+ */
+
+// ─── 1. School course — framed plate with a play marker ────────────────────
 
 export function HomeCourseCard({
 	course,
@@ -42,66 +49,70 @@ export function HomeCourseCard({
 	return (
 		<Link
 			href={href}
-			className="group flex h-full w-[282px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[#e7e8f3] bg-white shadow-[0_8px_24px_-14px_rgba(25,36,59,.14)] transition duration-300 hover:-translate-y-1 hover:border-primary/35 hover:shadow-[0_18px_36px_-18px_rgba(105,75,210,.28)] sm:w-[298px] dark:border-white/10 dark:bg-[#1b2438]"
+			className="studio-card group w-[276px] shrink-0 snap-start overflow-hidden sm:w-[292px]"
 		>
-			<div className="relative aspect-[16/9] w-full overflow-hidden bg-slate-900">
-				<CoverFillImage
-					src={coverSrc}
-					alt={course.title}
-					sizes="(max-width: 640px) 85vw, 300px"
-					className="object-cover transition-transform duration-700 group-hover:scale-105"
-				/>
-				<div
-					aria-hidden="true"
-					className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/25"
-				/>
+			<div className="p-1.5 pb-0">
+				<div className="studio-mat relative aspect-[16/10] w-full">
+					<CoverFillImage
+						src={coverSrc}
+						alt={course.title}
+						sizes="(max-width: 640px) 85vw, 300px"
+						className="object-cover transition-transform duration-700 group-hover:scale-105"
+					/>
 
-				{course.is_free && (
-					<span className="absolute start-2.5 top-2.5 rounded-full bg-[#b7f486] px-2.5 py-0.5 text-[10px] font-extrabold text-[#17233a] shadow-sm">
-						{t("free")}
+					<span className="absolute start-2 top-2 rounded-full border border-white/25 bg-black/45 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
+						{t("lessons", { count: course.total_lessons ?? 0 })}
 					</span>
-				)}
 
-				<span className="absolute end-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
-					<Star className="size-3 fill-amber-400 text-amber-400" />
-					<span>{rating}</span>
-					<span className="text-white/70">({votes})</span>
-				</span>
+					<span className="absolute end-2 top-2 inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/45 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
+						<Star className="size-2.5 fill-[#e7a93c] text-[#e7a93c]" />
+						{rating}
+						<span className="text-white/65">({votes})</span>
+					</span>
+
+					{course.is_free && (
+						<span className="absolute bottom-2 start-2 rounded-full bg-[#e7a93c] px-2 py-0.5 text-[10px] font-black text-[#2b1d05]">
+							{t("free")}
+						</span>
+					)}
+
+					<span className="absolute end-2 bottom-2 flex size-7 items-center justify-center rounded-full border border-white/30 bg-white/15 text-white backdrop-blur-md">
+						<Arrow className="size-3.5 rtl:rotate-180" />
+					</span>
+				</div>
 			</div>
 
-			<div className="flex flex-1 flex-col p-3.5">
-				<div className="flex items-center gap-1.5 text-[11px] font-bold text-primary">
-					{course.subject?.name && <span>{course.subject.name}</span>}
+			<div className="flex flex-1 flex-col px-4 pt-3 pb-3.5">
+				<p className="flex items-center gap-1.5 text-[10.5px] font-extrabold tracking-wide text-primary">
+					{course.subject?.name ?? course.grade?.name}
 					{course.subject?.name && course.grade?.name && (
-						<span className="text-muted-foreground/50">•</span>
+						<span className="text-muted-foreground/40">/</span>
 					)}
-					{course.grade?.name && (
+					{course.subject?.name && course.grade?.name && (
 						<span className="font-semibold text-muted-foreground">
 							{course.grade.name}
 						</span>
 					)}
-				</div>
+				</p>
 
-				<h3 className="mt-1 line-clamp-2 text-[14px] font-extrabold leading-5 text-[#19243b] transition-colors group-hover:text-primary dark:text-slate-100">
+				<h3 className="mt-1.5 line-clamp-2 text-[14px] font-extrabold leading-6 text-foreground transition-colors group-hover:text-primary">
 					{course.title}
 				</h3>
 
 				{course.instructor?.full_name && (
-					<p className="mt-1.5 truncate text-[11px] font-medium text-slate-500 dark:text-slate-400">
+					<p className="mt-1 truncate text-[11px] font-medium text-muted-foreground">
 						{course.instructor.full_name}
 					</p>
 				)}
 
-				<div className="mt-auto mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 text-[11px] dark:border-white/10">
-					<span className="text-slate-500 dark:text-slate-400">
-						{course.total_lessons != null &&
-							t("lessons", { count: course.total_lessons })}
+				<div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed border-border/80 pt-2.5 mt-3 text-[10.5px]">
+					<span className="text-muted-foreground">
 						{course.estimated_duration_hours != null &&
-							` · ${t("duration", { hours: course.estimated_duration_hours })}`}
+							t("duration", { hours: course.estimated_duration_hours })}
 					</span>
 					<span className="inline-flex items-center gap-1 font-extrabold text-primary">
 						{t("view")}
-						<Arrow className="size-3.5 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
+						<Arrow className="size-3 rtl:rotate-180" />
 					</span>
 				</div>
 			</div>
@@ -109,7 +120,7 @@ export function HomeCourseCard({
 	);
 }
 
-// ─── 2. Official School Textbook Card (Horizontal Book-Spine Layout) ───────
+// ─── 2. Official school textbook — spine plate ─────────────────────────────
 
 export function HomeSchoolBookCard({
 	book,
@@ -138,54 +149,55 @@ export function HomeSchoolBookCard({
 	return (
 		<Link
 			href={href}
-			className="group flex h-[164px] w-[312px] shrink-0 snap-start overflow-hidden rounded-2xl border border-[#e5e8f4] bg-white shadow-[0_8px_22px_-14px_rgba(25,36,59,.14)] transition duration-300 hover:-translate-y-0.5 hover:border-blue-400/50 hover:shadow-[0_16px_32px_-18px_rgba(37,99,235,.24)] sm:w-[340px] dark:border-white/10 dark:bg-[#1b2438]"
+			className="studio-card group h-[172px] w-[304px] shrink-0 snap-start flex-row overflow-hidden p-1.5 sm:w-[330px]"
 		>
-			{/* Book Cover Spine */}
-			<div className="relative h-full w-[112px] shrink-0 overflow-hidden bg-slate-900 sm:w-[118px]">
+			<div className="studio-mat relative h-full w-[104px] shrink-0 sm:w-[110px]">
 				<CoverFillImage
 					src={coverSrc}
 					alt={book.title}
-					sizes="120px"
+					sizes="110px"
 					className="object-cover transition-transform duration-700 group-hover:scale-105"
 				/>
-				<div
+				<span
 					aria-hidden="true"
-					className="pointer-events-none absolute inset-y-0 end-0 w-3 bg-gradient-to-l from-black/30 to-transparent"
+					className="absolute inset-y-0 start-0 w-[5px] bg-[#3f6b8c]/70"
 				/>
-				<span className="absolute start-2 top-2 inline-flex items-center gap-0.5 rounded-full bg-black/65 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
-					<Star className="size-2.5 fill-amber-400 text-amber-400" />
-					<span>{rating}</span>
+				<span className="absolute bottom-1.5 start-1.5 inline-flex items-center gap-0.5 rounded-full border border-white/25 bg-black/55 px-1.5 py-0.5 text-[9px] font-bold text-white backdrop-blur-md">
+					<Star className="size-2.5 fill-[#e7a93c] text-[#e7a93c]" />
+					{rating}
 				</span>
 			</div>
 
-			{/* Book Details */}
-			<div className="flex min-w-0 flex-1 flex-col justify-between p-3.5">
+			<div className="flex min-w-0 flex-1 flex-col justify-between px-3 py-2">
 				<div>
-					<div className="flex flex-wrap items-center gap-1.5 text-[10.5px] font-bold text-blue-600 dark:text-blue-400">
-						{book.subjects?.name && <span>{book.subjects.name}</span>}
-						{book.subjects?.name && book.grades?.name && <span>·</span>}
-						{book.grades?.name && (
-							<span className="text-slate-500 dark:text-slate-400">
-								{book.grades.name}
-							</span>
+					<p className="flex flex-wrap items-center gap-1 text-[10px] font-extrabold tracking-wide text-[#3f6b8c] dark:text-[#8fb4d4]">
+						{book.subjects?.name}
+						{book.subjects?.name && book.grades?.name && (
+							<span className="text-muted-foreground/40">/</span>
 						)}
-					</div>
+						<span className="font-semibold text-muted-foreground">
+							{book.grades?.name}
+						</span>
+					</p>
 
-					<h3 className="mt-1 line-clamp-2 text-[13.5px] font-extrabold leading-5 text-[#19243b] transition-colors group-hover:text-blue-600 dark:text-slate-100 dark:group-hover:text-blue-400">
+					<h3 className="mt-1 line-clamp-2 text-[13px] font-extrabold leading-5 text-foreground transition-colors group-hover:text-[#3f6b8c] dark:group-hover:text-[#8fb4d4]">
 						{book.title}
 					</h3>
 
 					{book.desc && (
-						<p className="mt-1 line-clamp-2 text-[11px] leading-4.5 text-slate-500 dark:text-slate-400">
+						<p className="mt-1 line-clamp-2 text-[10.5px] leading-4.5 text-muted-foreground">
 							{book.desc}
 						</p>
 					)}
 				</div>
 
-				<div className="flex items-center justify-end pt-1 text-[11px] font-extrabold text-blue-600 dark:text-blue-400">
-					<span className="inline-flex items-center gap-1">
+				<div className="flex items-center justify-between border-t border-dashed border-border/80 pt-1.5">
+					<span className="text-[9.5px] font-bold tracking-[0.14em] text-muted-foreground/70">
+						PDF
+					</span>
+					<span className="inline-flex items-center gap-1 text-[10.5px] font-extrabold text-[#3f6b8c] dark:text-[#8fb4d4]">
 						{t("open")}
-						<Arrow className="size-3.5 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
+						<Arrow className="size-3 rtl:rotate-180" />
 					</span>
 				</div>
 			</div>
@@ -193,7 +205,7 @@ export function HomeSchoolBookCard({
 	);
 }
 
-// ─── 3. General Books & Guides Card (Full-Bleed Editorial Overlay Style) ───
+// ─── 3. General book — printed plate with a caption below ─────────────────
 
 export function HomeGeneralBookCard({
 	book,
@@ -223,55 +235,61 @@ export function HomeGeneralBookCard({
 	return (
 		<Link
 			href={href}
-			className="group relative flex h-[278px] w-[248px] shrink-0 snap-start flex-col justify-between overflow-hidden rounded-3xl border border-black/5 bg-slate-900 p-4 text-white shadow-[0_14px_30px_-16px_rgba(15,23,42,.45)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_22px_40px_-16px_rgba(15,23,42,.6)] sm:w-[262px]"
+			className="studio-card group w-[236px] shrink-0 snap-start overflow-hidden sm:w-[250px]"
 		>
-			<CoverFillImage
-				src={coverSrc}
-				alt={book.title}
-				sizes="(max-width: 640px) 80vw, 265px"
-				className="object-cover transition-transform duration-700 group-hover:scale-108"
-			/>
-			<div
-				aria-hidden="true"
-				className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0d1526]/95 via-[#0d1526]/55 to-black/20"
-			/>
+			<div className="p-1.5 pb-0">
+				<div className="studio-mat relative aspect-[4/3] w-full bg-[#efe7d9] dark:bg-[#1a2321]">
+					<div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_-10%,rgba(255,255,255,.5),transparent_55%)] dark:bg-[radial-gradient(circle_at_50%_-10%,rgba(255,255,255,.08),transparent_55%)]" />
 
-			{/* Top Row: Clean User Rating */}
-			<div className="relative z-10 flex items-center justify-between gap-2">
-				{book.categories?.name ? (
-					<span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px] font-bold text-white/95 backdrop-blur-md">
-						{book.categories.name}
-					</span>
-				) : (
-					<span />
-				)}
-				<span className="inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
-					<Star className="size-3 fill-amber-400 text-amber-400" />
-					<span>{rating}</span>
-					<span className="text-white/70">({votes})</span>
-				</span>
+					<div className="absolute inset-0 flex items-center justify-center p-3">
+						<div className="relative h-full w-[62%] overflow-hidden rounded-[4px] shadow-[6px_10px_24px_-12px_rgba(40,30,15,.6)] ring-1 ring-black/10">
+							<CoverFillImage
+								src={coverSrc}
+								alt={book.title}
+								sizes="(max-width: 640px) 70vw, 160px"
+								className="object-cover transition-transform duration-700 group-hover:scale-105"
+							/>
+						</div>
+					</div>
+
+					{book.categories?.name && (
+						<span className="absolute start-2 top-2 rounded-full border border-border/70 bg-card/85 px-2 py-0.5 text-[9.5px] font-extrabold text-foreground backdrop-blur-md">
+							{book.categories.name}
+						</span>
+					)}
+				</div>
 			</div>
 
-			{/* Bottom Editorial Copy */}
-			<div className="relative z-10">
-				<h3 className="line-clamp-2 text-[14.5px] font-extrabold leading-5.5 text-white">
+			<div className="flex flex-1 flex-col px-3.5 pt-3 pb-3">
+				<h3 className="line-clamp-2 text-[13.5px] font-extrabold leading-5.5 text-foreground transition-colors group-hover:text-primary">
 					{book.title}
 				</h3>
+
 				{book.desc && (
-					<p className="mt-1.5 line-clamp-2 text-[11px] leading-4.5 text-white/75">
+					<p className="mt-1 line-clamp-2 text-[10.5px] leading-4.5 text-muted-foreground">
 						{book.desc}
 					</p>
 				)}
-				<div className="mt-3 inline-flex items-center gap-1.5 text-[11px] font-extrabold text-[#b7f486]">
-					<span>{t("open")}</span>
-					<Arrow className="size-3.5 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
+
+				<div className="mt-auto flex items-center justify-between gap-2 border-t border-dashed border-border/80 pt-2 mt-3 text-[10px]">
+					<span className="inline-flex items-center gap-1 font-bold text-muted-foreground">
+						<Star className="size-2.5 fill-[#e7a93c] text-[#e7a93c]" />
+						{rating}
+						<span className="font-medium text-muted-foreground/60">
+							({votes})
+						</span>
+					</span>
+					<span className="inline-flex items-center gap-1 font-extrabold text-primary">
+						{t("open")}
+						<Arrow className="size-3 rtl:rotate-180" />
+					</span>
 				</div>
 			</div>
 		</Link>
 	);
 }
 
-// ─── 4. Smart Flashcard Deck Card (Layered Deck + Exact Corner/Footer Spec) ─
+// ─── 4. Flashcard deck — stacked deck of cards ────────────────────────────
 
 export function HomeFlashcardDeckCard({
 	deck,
@@ -295,80 +313,77 @@ export function HomeFlashcardDeckCard({
 	const votes = deck.rating_count ?? stats.votes;
 
 	return (
-		<div className="relative w-[278px] shrink-0 snap-start pb-1.5 sm:w-[294px]">
-			{/* Physical Stacked Flashcard Layer Effect */}
+		<div className="relative w-[272px] shrink-0 snap-start pb-2 sm:w-[288px]">
+			{/* two cards peeking out behind the framed deck */}
 			<div
 				aria-hidden="true"
-				className="pointer-events-none absolute inset-x-3 bottom-0 h-4 rounded-2xl border border-emerald-500/20 bg-emerald-500/8 dark:border-emerald-400/15 dark:bg-emerald-400/10"
+				className="absolute inset-x-5 bottom-1 h-3 rounded-b-xl border border-border bg-card/70"
+			/>
+			<div
+				aria-hidden="true"
+				className="absolute inset-x-2.5 bottom-0 h-3 rounded-b-xl border border-border/80 bg-card/50"
 			/>
 
 			<Link
 				href={href}
-				className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-[#e3ece8] bg-white shadow-[0_8px_22px_-14px_rgba(16,45,35,.15)] transition duration-300 hover:-translate-y-1 hover:border-emerald-500/40 sm:w-full dark:border-white/10 dark:bg-[#1b2438]"
+				className="studio-card group relative w-full overflow-hidden"
 			>
-				{/* Clean Image: Top-Start Free Tag + Top-End Vote Stats, Zero Floating Icons */}
-				<div className="relative h-34 w-full overflow-hidden bg-slate-900">
-					<CoverFillImage
-						src={coverSrc}
-						alt={deck.name}
-						sizes="(max-width: 640px) 85vw, 295px"
-						className="object-cover transition-transform duration-700 group-hover:scale-105"
-					/>
-					<div
-						aria-hidden="true"
-						className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/25"
-					/>
+				<div className="p-1.5 pb-0">
+					<div className="studio-mat relative h-32 w-full">
+						<CoverFillImage
+							src={coverSrc}
+							alt={deck.name}
+							sizes="(max-width: 640px) 85vw, 290px"
+							className="object-cover transition-transform duration-700 group-hover:scale-105"
+						/>
 
-					{deck.is_free && (
-						<span className="absolute start-2.5 top-2.5 rounded-full bg-[#b7f486] px-2.5 py-0.5 text-[10px] font-extrabold text-[#17233a] shadow-sm">
-							{t("free")}
+						<span className="absolute start-2 top-2 rounded-full border border-white/25 bg-black/45 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
+							{t("cardCount", { count: deck.card_count ?? 0 })}
 						</span>
-					)}
 
-					<span className="absolute end-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
-						<Star className="size-3 fill-amber-400 text-amber-400" />
-						<span>{rating}</span>
-						<span className="text-white/75">({votes})</span>
-					</span>
+						<span className="absolute end-2 top-2 inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/45 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
+							<Star className="size-2.5 fill-[#e7a93c] text-[#e7a93c]" />
+							{rating}
+							<span className="text-white/65">({votes})</span>
+						</span>
+
+						{deck.is_free && (
+							<span className="absolute bottom-2 start-2 rounded-full bg-[#e7a93c] px-2 py-0.5 text-[10px] font-black text-[#2b1d05]">
+								{t("free")}
+							</span>
+						)}
+					</div>
 				</div>
 
-				{/* Compact Body */}
-				<div className="flex flex-1 flex-col p-3.5">
-					<h3 className="line-clamp-2 text-[14px] font-extrabold leading-5 text-[#19243b] transition-colors group-hover:text-emerald-700 dark:text-slate-100 dark:group-hover:text-emerald-400">
+				<div className="flex flex-1 flex-col px-3.5 pt-3 pb-3">
+					<h3 className="line-clamp-2 text-[13.5px] font-extrabold leading-5.5 text-foreground transition-colors group-hover:text-primary">
 						{deck.name}
 					</h3>
+
 					{deck.description && (
-						<p className="mt-1 line-clamp-2 text-[11px] leading-4.5 text-slate-500 dark:text-slate-400">
+						<p className="mt-1 line-clamp-2 text-[10.5px] leading-4.5 text-muted-foreground">
 							{deck.description}
 						</p>
 					)}
-				</div>
 
-				{/* Footer: [Card Count] — [Flashcard Category] — [Practice Now] */}
-				<div className="flex items-center justify-between gap-1.5 border-t border-slate-100 bg-slate-50/70 px-3.5 py-2.5 text-[11px] dark:border-white/10 dark:bg-white/[.03]">
-					<span className="shrink-0 font-bold text-slate-600 dark:text-slate-300">
-						{deck.card_count != null
-							? t("cardCount", { count: deck.card_count })
-							: t("title")}
-					</span>
-
-					{deck.category && (
-						<span className="truncate rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-700 dark:text-emerald-300">
-							{deck.category}
+					<div className="mt-auto flex items-center justify-between gap-1.5 border-t border-dashed border-border/80 pt-2 mt-3 text-[10px]">
+						{deck.category ? (
+							<span className="studio-chip truncate">{deck.category}</span>
+						) : (
+							<span />
+						)}
+						<span className="inline-flex shrink-0 items-center gap-1 font-extrabold text-primary">
+							{t("practiceNow")}
+							<Arrow className="size-3 rtl:rotate-180" />
 						</span>
-					)}
-
-					<span className="inline-flex shrink-0 items-center gap-1 font-extrabold text-primary">
-						{t("practiceNow")}
-						<Arrow className="size-3 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
-					</span>
+					</div>
 				</div>
 			</Link>
 		</div>
 	);
 }
 
-// ─── 5. Kankor Exam Form Card (Official Structured Exam Ticket Style) ──────
+// ─── 5. Kankor mock form — exam ticket with a perforated stub ─────────────
 
 export function HomeKankorFormCard({
 	quiz,
@@ -400,59 +415,63 @@ export function HomeKankorFormCard({
 	return (
 		<Link
 			href={href}
-			className="group flex h-full w-[282px] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[#ebe6dd] bg-white shadow-[0_8px_22px_-14px_rgba(35,28,15,.14)] transition duration-300 hover:-translate-y-1 hover:border-amber-500/45 sm:w-[298px] dark:border-white/10 dark:bg-[#1b2438]"
+			className="studio-card group w-[276px] shrink-0 snap-start overflow-hidden sm:w-[292px]"
 		>
-			<div className="h-1 w-full bg-gradient-to-l from-amber-500 via-orange-500 to-violet-600" />
-
-			<div className="relative h-30 w-full overflow-hidden bg-slate-900">
-				<CoverFillImage
-					src={coverSrc}
-					alt={quiz.title}
-					sizes="(max-width: 640px) 85vw, 300px"
-					className="object-cover transition-transform duration-700 group-hover:scale-105"
-				/>
-				<div
-					aria-hidden="true"
-					className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/45 via-transparent to-black/25"
-				/>
-
-				{quiz.exam_zone && (
-					<span className="absolute start-2.5 top-2.5 rounded-full bg-white/92 px-2.5 py-0.5 text-[10px] font-extrabold text-[#19243b] shadow-xs">
-						{quiz.exam_zone}
+			<div className="p-1.5 pb-0">
+				<div className="studio-mat relative h-28 w-full">
+					<CoverFillImage
+						src={coverSrc}
+						alt={quiz.title}
+						sizes="(max-width: 640px) 85vw, 295px"
+						className="object-cover transition-transform duration-700 group-hover:scale-105"
+					/>
+					<span className="absolute start-2 top-2 inline-flex items-center gap-1 rounded-full bg-[#e7a93c] px-2 py-0.5 text-[10px] font-black text-[#2b1d05]">
+						{quiz.exam_zone ?? t("title")}
 					</span>
-				)}
-
-				<span className="absolute end-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-black/60 px-2.5 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
-					<Star className="size-3 fill-amber-400 text-amber-400" />
-					<span>{rating}</span>
-					<span className="text-white/70">({votes})</span>
-				</span>
+					<span className="absolute end-2 top-2 inline-flex items-center gap-1 rounded-full border border-white/25 bg-black/45 px-2 py-0.5 text-[10px] font-bold text-white backdrop-blur-md">
+						<Star className="size-2.5 fill-[#e7a93c] text-[#e7a93c]" />
+						{rating}
+						<span className="text-white/65">({votes})</span>
+					</span>
+				</div>
 			</div>
 
-			<div className="flex flex-1 flex-col p-3.5">
-				<h3 className="line-clamp-2 text-[14px] font-extrabold leading-5 text-[#19243b] transition-colors group-hover:text-amber-600 dark:text-slate-100 dark:group-hover:text-amber-400">
+			<div className="flex flex-1 flex-col px-3.5 pt-3">
+				<p className="text-[9.5px] font-extrabold tracking-[0.18em] text-muted-foreground/70">
+					{t("instructions")}
+				</p>
+
+				<h3 className="mt-1 line-clamp-2 text-[13.5px] font-extrabold leading-5.5 text-foreground transition-colors group-hover:text-[#a9761c] dark:group-hover:text-[#f0bd6a]">
 					{quiz.title}
 				</h3>
 
 				{quiz.description && (
-					<p className="mt-1 line-clamp-2 text-[11px] leading-4.5 text-slate-500 dark:text-slate-400">
+					<p className="mt-1 line-clamp-2 text-[10.5px] leading-4.5 text-muted-foreground">
 						{quiz.description}
 					</p>
 				)}
+			</div>
 
-				<div className="mt-auto pt-3">
-					<div className="flex items-center justify-between rounded-xl bg-amber-500/8 px-3 py-2 text-[11px] font-bold text-slate-700 dark:bg-amber-400/10 dark:text-slate-200">
-						<span>
-							{quiz.time_limit_minutes != null
-								? t("timeLimitMinutes", { count: quiz.time_limit_minutes })
-								: t("title")}
-						</span>
-						<span className="inline-flex items-center gap-1 font-extrabold text-amber-700 dark:text-amber-300">
-							{t("view")}
-							<Arrow className="size-3.5 transition-transform group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
-						</span>
-					</div>
-				</div>
+			{/* perforated stub */}
+			<div className="relative mt-3 flex items-center justify-between gap-2 border-t border-dashed border-border px-3.5 py-2.5 text-[10.5px]">
+				<span
+					aria-hidden="true"
+					className="absolute -top-1.5 -start-1.5 size-3 rounded-full border border-border bg-background"
+				/>
+				<span
+					aria-hidden="true"
+					className="absolute -top-1.5 -end-1.5 size-3 rounded-full border border-border bg-background"
+				/>
+
+				<span className="font-bold text-muted-foreground">
+					{quiz.time_limit_minutes != null
+						? t("timeLimitMinutes", { count: quiz.time_limit_minutes })
+						: t("title")}
+				</span>
+				<span className="inline-flex items-center gap-1 font-extrabold text-[#a9761c] dark:text-[#f0bd6a]">
+					{t("view")}
+					<Arrow className="size-3 rtl:rotate-180" />
+				</span>
 			</div>
 		</Link>
 	);

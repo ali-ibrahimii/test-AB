@@ -30,7 +30,7 @@ type TeamMember = {
 	id: string;
 	name: string;
 	role: string;
-	imageUrl: string;
+	imageUrl?: string;
 	email?: string;
 	phone?: string;
 	location?: string;
@@ -38,6 +38,50 @@ type TeamMember = {
 	fullBio: string;
 	socialLinks: SocialLink[];
 };
+
+function teamInitials(name: string): string {
+	return name
+		.split(" ")
+		.filter(Boolean)
+		.slice(0, 2)
+		.map((part) => part[0])
+		.join("");
+}
+
+function TeamAvatar({
+	name,
+	imageUrl,
+	sizes,
+	className,
+}: {
+	name: string;
+	imageUrl?: string;
+	sizes: string;
+	className: string;
+}) {
+	if (imageUrl) {
+		return (
+			<Image
+				src={imageUrl}
+				alt={name}
+				fill
+				sizes={sizes}
+				className={className}
+			/>
+		);
+	}
+
+	return (
+		<div
+			aria-hidden="true"
+			className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-indigo-500/25 via-slate-900 to-fuchsia-500/25"
+		>
+			<span className="text-5xl font-black text-white/80">
+				{teamInitials(name)}
+			</span>
+		</div>
+	);
+}
 
 export function AboutTeamSection() {
 	const t = useTranslations("aboutUs");
@@ -128,10 +172,9 @@ export function AboutTeamSection() {
 								<div className="grid lg:grid-cols-2">
 									{/* Image Side */}
 									<div className="relative h-[400px] lg:h-[600px] overflow-hidden">
-										<Image
-											src={members[0].imageUrl}
-											alt={members[0].name}
-											fill
+										<TeamAvatar
+											name={members[0].name}
+											imageUrl={members[0].imageUrl}
 											sizes="(max-width: 1024px) 100vw, 50vw"
 											className="object-cover transition-transform duration-700 group-hover:scale-105"
 										/>
@@ -245,10 +288,9 @@ export function AboutTeamSection() {
 									<div className="relative overflow-hidden rounded-[1.4rem] bg-slate-950/60">
 										{/* Image */}
 										<div className="relative h-72 overflow-hidden">
-											<Image
-												src={member.imageUrl}
-												alt={member.name}
-												fill
+											<TeamAvatar
+												name={member.name}
+												imageUrl={member.imageUrl}
 												sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
 												className="object-cover transition-transform duration-700 group-hover:scale-110"
 											/>

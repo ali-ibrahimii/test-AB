@@ -1,5 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import { ClassroomDetailView } from "@/components/blocks/classrooms";
+import { PageShell } from "@/components/blocks/dashboard-ui";
 import { BaseParams } from "@/types/common.types";
 
 export default async function ClassroomDetailPage({
@@ -11,8 +12,8 @@ export default async function ClassroomDetailPage({
 	setRequestLocale(locale);
 
 	return (
-		<div className="flex flex-col gap-6 p-6">
+		<PageShell>
 			<ClassroomDetailView classroomId={classroom_id} />
-		</div>
+		</PageShell>
 	);
 }

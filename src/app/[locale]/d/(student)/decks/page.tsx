@@ -2,9 +2,10 @@
 
 import type { PostgrestSingleResponse } from "@supabase/supabase-js";
 import { useQueryClient } from "@tanstack/react-query";
-import { Brain, CirclePlus } from "lucide-react";
+import { Brain, CirclePlus, Layers } from "lucide-react";
 import { useTranslations } from "next-intl";
 import * as React from "react";
+import { PageHeader, PageShell } from "@/components/blocks/dashboard-ui";
 import type { DeckMeta } from "@/components/blocks/flashcard-builder";
 import {
 	DeckCard,
@@ -114,22 +115,24 @@ export default function StudentDecksPage() {
 	}
 
 	return (
-		<div className="space-y-6 p-6">
-			{/* Page header */}
-			<div className="flex items-center justify-between gap-4">
-				<div>
-					<h1 className="text-xl font-bold">{t("list.title")}</h1>
-					{total != null && (
-						<p className="mt-0.5 text-sm text-muted-foreground">
-							{t("list.subtitle", { count: total })}
-						</p>
-					)}
-				</div>
-				<Button size="sm" onClick={() => setDialogOpen(true)}>
-					<CirclePlus className="size-4" />
-					{t("list.newDeck")}
-				</Button>
-			</div>
+		<PageShell>
+			<PageHeader
+				icon={Layers}
+				title={t("list.title")}
+				description={
+					total != null ? t("list.subtitle", { count: total }) : undefined
+				}
+				actions={
+					<Button
+						size="sm"
+						className="rounded-full"
+						onClick={() => setDialogOpen(true)}
+					>
+						<CirclePlus className="size-4" />
+						{t("list.newDeck")}
+					</Button>
+				}
+			/>
 
 			{/* Filters — visibility, algorithm, and only-my-decks (default shows own + public) */}
 			<DeckFilters queryState={decksQuery} enableOwnerFilter />
@@ -206,6 +209,6 @@ export default function StudentDecksPage() {
 				}}
 				preselected={studyDeck}
 			/>
-		</div>
+		</PageShell>
 	);
 }

@@ -15,25 +15,25 @@ export function AboutStatsSection() {
 			value: t("stats.value.students"),
 			label: t("stats.students"),
 			icon: Users,
-			tint: "bg-[#eee8ff] text-[#6b4dd7] dark:bg-violet-400/15 dark:text-violet-200",
+			tint: "bg-[#e6f0ec] text-[#0f5f55] dark:bg-violet-400/15 dark:text-violet-200",
 		},
 		{
 			value: t("stats.value.courses"),
 			label: t("stats.courses"),
 			icon: BookOpen,
-			tint: "bg-[#e1f6ec] text-[#258263] dark:bg-emerald-400/15 dark:text-emerald-200",
+			tint: "bg-[#e8f0ea] text-[#258263] dark:bg-emerald-400/15 dark:text-emerald-200",
 		},
 		{
 			value: t("stats.value.schools"),
 			label: t("stats.schools"),
 			icon: Building,
-			tint: "bg-[#e6f1ff] text-[#3a79c2] dark:bg-sky-400/15 dark:text-sky-200",
+			tint: "bg-[#e9eff2] text-[#3a79c2] dark:bg-sky-400/15 dark:text-sky-200",
 		},
 		{
 			value: t("stats.value.rating"),
 			label: t("stats.rating"),
 			icon: Star,
-			tint: "bg-[#ffeddf] text-[#c87949] dark:bg-amber-400/15 dark:text-amber-200",
+			tint: "bg-[#fbeee0] text-[#c87949] dark:bg-amber-400/15 dark:text-amber-200",
 		},
 	];
 
